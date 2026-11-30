@@ -2811,13 +2811,18 @@
         };
     }
 
-    function getClassLeaderboard() {
-        const users = window.TrilhandoClassroom.getUsers().filter(u => u.role === 'student');
+    function getClassLeaderboard(cohortFilter) {
+        const defaultCohort = window.TrilhandoClassroom.DEFAULT_COHORT_ID || 'turma_2026_1';
+        let users = window.TrilhandoClassroom.getUsers().filter(u => u.role === 'student');
+        if (cohortFilter && cohortFilter !== 'all') {
+            users = users.filter(u => (u.cohortId || defaultCohort) === cohortFilter);
+        }
         const rows = users.map(u => {
             const stats = getUserChallengeStats(u.id);
             return {
                 userId: u.id,
                 fullName: u.fullName,
+                cohortId: u.cohortId || defaultCohort,
                 solvedCount: stats.solvedCount,
                 totalXp: stats.totalXp,
                 totalAttempts: stats.totalAttempts,

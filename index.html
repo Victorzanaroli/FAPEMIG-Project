@@ -1892,6 +1892,10 @@ media = (n1 + n2) / <span class="s">2</span>
                     <label class="tr-field-label" for="gatePasswordConfirm">Confirmar Senha</label>
                     <input type="password" id="gatePasswordConfirm" class="tr-input" placeholder="Repita a senha escolhida" autocomplete="new-password">
                 </div>
+                <div id="gateCohortWrap" style="display:none;">
+                    <label class="tr-field-label" for="gateCohortSelect">Turma</label>
+                    <select id="gateCohortSelect" class="tr-input" style="background:#0f172a;color:#fff;"></select>
+                </div>
                 <div id="gateErrorBox"></div>
                 <button type="submit" id="gateSubmitBtn" class="tr-btn-primary" style="width:100%;padding:12px 16px;font-size:0.93rem;font-weight:700;margin-top:2px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;">
                     <span id="gateSubmitBtnLabel">Entrar no Menu</span>
@@ -2069,6 +2073,8 @@ media = (n1 + n2) / <span class="s">2</span>
         var activeTab = 'aulas';
         var unauthScreenMode = 'landing'; // 'landing' | 'login' | 'register'
         var portalAuthMode = 'register';
+        var adminFilterCohort = 'all'; // 'all' ou ID de uma turma (ex: 'turma_2026_1')
+        var rankingFilterCohort = 'auto'; // 'auto' (turma do usuário/ativa) | 'all' | cohortId
         var adminFilterLesson = 'all';
         var adminFilterStudent = 'all';
         var adminFilterSearch = '';
@@ -2168,10 +2174,10 @@ media = (n1 + n2) / <span class="s">2</span>
                 key: 'aula06',
                 number: 6,
                 date: '02/12',
-                title: 'Sprint Final, Integração IA (GEMINI.md) & Ensaio do Pitch',
-                desc: 'Polimento do app, testes cruzados de usabilidade entre duplas e preparação da apresentação em 3 atos.',
+                title: 'Ambiente Virtual (venv), Antigravity, Revisão Flet, T1 & Início do Projeto',
+                desc: 'Criação de e-mail para o Antigravity, ambiente virtual Python (<code>venv</code>) para rodar Flet no laboratório, extensão Python, revisão da Aula 05, Formulário T1 e início do Projeto Final.',
                 slideFile: 'aula-06-slides.html',
-                slideCount: 9,
+                slideCount: 11,
                 hasQuiz: true,
                 hasHw: true
             },
@@ -2265,7 +2271,15 @@ media = (n1 + n2) / <span class="s">2</span>
                     `;
                 }
                 var firstName = String(user.fullName || '').split(' ').slice(0, 2).join(' ');
+                var cohortTagHtml = '';
+                if (!isAdm && window.TrilhandoClassroom.getCohortById) {
+                    var stCohort = window.TrilhandoClassroom.getCohortById(user.cohortId);
+                    if (stCohort) {
+                        cohortTagHtml = `<span class="user-chip" style="background:rgba(0,229,255,0.1);border-color:rgba(0,229,255,0.35);color:#7dd3fc;font-size:0.74rem;padding:5px 11px;" title="${escapeHtml(stCohort.name)}">🏫 ${escapeHtml(stCohort.shortName || stCohort.name)}</span>`;
+                    }
+                }
                 navArea.innerHTML = `
+                    ${cohortTagHtml}
                     ${rankBadgeHtml}
                     <span class="user-chip ${isAdm ? 'admin-chip' : ''}" title="${escapeHtml(user.fullName)}">
                         ${isAdm ? '🛡️ Prof.' : '🎓'} <strong>${escapeHtml(firstName)}</strong>
@@ -2541,13 +2555,26 @@ media = (n1 + n2) / <span class="s">2</span>
             });
         }
 
-        // Render Tab: Ranking Público da Turma (Aberto para todos os alunos e professores)
+        // Render Tab: Ranking Público da Turma (Aberto para todos os alunos e professores, com filtro por Turma)
         function renderPublicRankingView() {
             var container = document.getElementById('publicRankingViewContainer');
             if (!container || !window.TrilhandoBeecrowd) return;
 
             var user = window.TrilhandoClassroom.getCurrentUser();
-            var leaderboard = window.TrilhandoBeecrowd.getClassLeaderboard();
+            var cohorts = window.TrilhandoClassroom.getCohorts ? window.TrilhandoClassroom.getCohorts() : [];
+            var defaultCohortId = window.TrilhandoClassroom.DEFAULT_COHORT_ID || 'turma_2026_1';
+            var activeCohortId = window.TrilhandoClassroom.getActiveCohortId ? window.TrilhandoClassroom.getActiveCohortId() : defaultCohortId;
+
+            var effectiveCohortFilter = rankingFilterCohort;
+            if (effectiveCohortFilter === 'auto') {
+                if (user && user.role === 'student' && user.cohortId) {
+                    effectiveCohortFilter = user.cohortId;
+                } else {
+                    effectiveCohortFilter = 'all';
+                }
+            }
+
+            var leaderboard = window.TrilhandoBeecrowd.getClassLeaderboard(effectiveCohortFilter);
             var allChallenges = window.TrilhandoBeecrowd.PYTHON_CHALLENGES;
             var subs = window.TrilhandoClassroom.getSubmissions();
 
@@ -2556,13 +2583,20 @@ media = (n1 + n2) / <span class="s">2</span>
 
             var myHwCount = user ? subs.filter(function(s) { return s.userId === user.id; }).length : 0;
 
+            var cohortOptionsHtml = `<option value="all" ${effectiveCohortFilter === 'all' ? 'selected' : ''}>🌎 Todas as Turmas (Geral)</option>` +
+                cohorts.map(function(c) {
+                    return `<option value="${c.id}" ${effectiveCohortFilter === c.id ? 'selected' : ''}>🏫 ${escapeHtml(c.name)}</option>`;
+                }).join('');
+
             var rowsHtml = leaderboard.length === 0 ? `
-                <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-secondary);">Nenhum estudante com pontos registrados ainda.</td></tr>
+                <tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-secondary);">Nenhum estudante com pontos registrados nesta turma ainda.</td></tr>
             ` : leaderboard.map(function(row) {
                 var tier = row.rankInfo.currentTier;
                 var medal = row.position === 1 ? '🥇 1º' : (row.position === 2 ? '🥈 2º' : (row.position === 3 ? '🥉 3º' : row.position + 'º'));
                 var isMe = user && row.userId === user.id;
                 var studentSubsCount = subs.filter(function(s) { return s.userId === row.userId; }).length;
+                var stCohortObj = window.TrilhandoClassroom.getCohortById ? window.TrilhandoClassroom.getCohortById(row.cohortId) : null;
+                var stCohortLabel = stCohortObj ? (stCohortObj.shortName || stCohortObj.name) : 'Turma 2026.1';
 
                 return `
                     <tr style="${isMe ? 'background:rgba(0,229,255,0.12);' : ''}">
@@ -2570,6 +2604,11 @@ media = (n1 + n2) / <span class="s">2</span>
                         <td>
                             <strong style="color:#fff;font-size:0.92rem;">${escapeHtml(row.fullName)}</strong>
                             ${isMe ? '<span class="tr-badge-cyan" style="margin-left:6px;font-size:0.68rem;padding:2px 8px;">VOCÊ</span>' : ''}
+                        </td>
+                        <td>
+                            <span style="font-size:0.75rem;color:#93c5fd;background:rgba(37,99,235,0.18);border:1px solid rgba(96,165,250,0.35);padding:3px 9px;border-radius:99px;font-weight:700;">
+                                🏫 ${escapeHtml(stCohortLabel)}
+                            </span>
                         </td>
                         <td>
                             <span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:${tier.bg};border:1px solid ${tier.color};color:#fff;font-size:0.75rem;font-weight:700;">
@@ -2588,12 +2627,15 @@ media = (n1 + n2) / <span class="s">2</span>
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:18px;">
                         <div>
                             <span class="tr-badge-cyan">🏆 PLACAR OFICIAL • TRILHANDO O CÓDIGO</span>
-                            <h2 style="font-size:1.45rem;color:#fff;margin-top:6px;">Ranking Geral da Turma</h2>
+                            <h2 style="font-size:1.45rem;color:#fff;margin-top:6px;">Ranking Geral por Turma</h2>
                             <p style="font-size:0.86rem;color:var(--text-secondary);margin-top:2px;">
-                                Acompanhe sua pontuação em tempo real! Ganhe XP resolvendo desafios na aba <strong>🐍 Desafios</strong> e entregando as atividades na aba <strong>📝 Tarefas</strong>.
+                                Acompanhe a pontuação por turma ou no ranking geral! Ganhe XP na aba <strong>🐍 Desafios</strong> e entregando atividades em <strong>📝 Tarefas</strong>.
                             </p>
                         </div>
-                        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                            <select id="publicRankingCohortSelect" class="tr-input" style="background:#0f172a;color:#fff;padding:8px 12px;font-size:0.82rem;min-width:230px;">
+                                ${cohortOptionsHtml}
+                            </select>
                             <button type="button" class="tr-btn-primary" id="rankGoToDesafiosBtn" style="font-size:0.84rem;padding:9px 18px;">
                                 ${(user && user.role === 'admin') ? '🐍 Ver Resoluções dos Alunos' : '🐍 Resolver Desafios (+XP)'}
                             </button>
@@ -2621,6 +2663,7 @@ media = (n1 + n2) / <span class="s">2</span>
                                 <tr>
                                     <th>Posição</th>
                                     <th>Estudante</th>
+                                    <th>Turma</th>
                                     <th>Patente</th>
                                     <th>Desafios</th>
                                     <th>Tarefas</th>
@@ -2634,6 +2677,14 @@ media = (n1 + n2) / <span class="s">2</span>
                     </div>
                 </div>
             `;
+
+            var rankCohortSel = document.getElementById('publicRankingCohortSelect');
+            if (rankCohortSel) {
+                rankCohortSel.addEventListener('change', function() {
+                    rankingFilterCohort = rankCohortSel.value;
+                    renderPublicRankingView();
+                });
+            }
 
             var goDesafiosBtn = document.getElementById('rankGoToDesafiosBtn');
             if (goDesafiosBtn) {
@@ -4674,6 +4725,72 @@ media = (n1 + n2) / <span class="s">2</span>
                     </div>
                 </div>
 
+                <!-- GESTÃO DE TURMAS (SEPARAR ALUNOS ANTIGOS DE NOVAS TURMAS) -->
+                <div class="panel-box" style="border-color:rgba(16,185,129,0.4);padding:20px;margin-bottom:16px;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+                        <div>
+                            <span class="tr-badge-cyan" style="border-color:#10b981;color:#6ee7b7;background:rgba(16,185,129,0.12);">🏫 SISTEMA MULTI-TURMAS</span>
+                            <h3 style="margin-top:6px;">Gestão de Turmas (Alunos Antigos vs. Novas Turmas)</h3>
+                            <p style="font-size:0.82rem;color:var(--text-secondary);">
+                                Os alunos antigos continuam acessando a plataforma normalmente na turma deles, enquanto novas crianças entram nas novas turmas sem misturar chamada, tarefas ou ranking.
+                            </p>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <input type="text" id="admNewCohortNameInp" class="tr-input" style="width:270px;padding:7px 12px;font-size:0.82rem;" placeholder="Ex: Turma 2027.1 — Python Kids">
+                            <input type="text" id="admNewCohortShortInp" class="tr-input" style="width:140px;padding:7px 12px;font-size:0.82rem;" placeholder="Sigla (Turma 2027.1)">
+                            <button type="button" class="tr-btn-primary" id="admCreateCohortBtn" style="font-size:0.8rem;padding:8px 14px;background:#10b981;border-color:#10b981;">
+                                ➕ Criar Nova Turma
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x:auto;">
+                        <table class="cls-table">
+                            <thead>
+                                <tr>
+                                    <th>Nome da Turma</th>
+                                    <th>Sigla</th>
+                                    <th>Alunos na Turma</th>
+                                    <th>Padrão para Novos Cadastros</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(window.TrilhandoClassroom.getCohorts ? window.TrilhandoClassroom.getCohorts() : []).map(function(c) {
+                                    var activeCId = window.TrilhandoClassroom.getActiveCohortId ? window.TrilhandoClassroom.getActiveCohortId() : 'turma_2026_1';
+                                    var defaultCId = window.TrilhandoClassroom.DEFAULT_COHORT_ID || 'turma_2026_1';
+                                    var isDefaultReg = c.id === activeCId;
+                                    var countInCohort = students.filter(function(st) { return (st.cohortId || defaultCId) === c.id; }).length;
+                                    return `
+                                        <tr>
+                                            <td><strong style="color:#fff;font-size:0.88rem;">🏫 ${escapeHtml(c.name)}</strong></td>
+                                            <td><span class="tr-badge-cyan" style="font-size:0.74rem;">${escapeHtml(c.shortName || c.name)}</span></td>
+                                            <td><strong style="color:#38bdf8;">${countInCohort} aluno(s)</strong></td>
+                                            <td>
+                                                <button type="button" class="att-toggle-btn ${isDefaultReg ? 'present' : 'unmarked'}" data-adm-set-active-cohort="${c.id}" style="min-width:165px;">
+                                                    ${isDefaultReg ? '✅ Turma Ativa (Padrão)' : '⚪ Definir como Ativa'}
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <div style="display:flex;gap:8px;align-items:center;">
+                                                    <button type="button" class="tr-btn-ghost" data-adm-open-cohort-chamada="${c.id}" style="font-size:0.74rem;padding:5px 10px;">
+                                                        📅 Ver Chamada
+                                                    </button>
+                                                    ${c.id !== defaultCId ? `
+                                                        <button type="button" class="delete-student-btn" data-adm-delete-cohort="${c.id}" data-adm-delete-cohort-name="${escapeHtml(c.name)}" title="Excluir turma">
+                                                            🗑️
+                                                        </button>
+                                                    ` : ''}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <!-- CONFIGURAÇÃO SUPABASE CLOUD & BACKUP JSON (RECOLHIDO POR PADRÃO — H8) -->
                 <details class="clean-drawer">
                     <summary>
@@ -4756,6 +4873,54 @@ media = (n1 + n2) / <span class="s">2</span>
                 });
             }
 
+            var createCohortBtn = document.getElementById('admCreateCohortBtn');
+            if (createCohortBtn) {
+                createCohortBtn.addEventListener('click', function() {
+                    var nameEl = document.getElementById('admNewCohortNameInp');
+                    var shortEl = document.getElementById('admNewCohortShortInp');
+                    var res = window.TrilhandoClassroom.createCohortByAdmin(
+                        nameEl ? nameEl.value : '',
+                        shortEl ? shortEl.value : ''
+                    );
+                    if (!res.ok) {
+                        alert(res.error);
+                    } else {
+                        if (nameEl) nameEl.value = '';
+                        if (shortEl) shortEl.value = '';
+                        adminFilterCohort = res.cohort.id;
+                        renderAllViews();
+                    }
+                });
+            }
+
+            container.querySelectorAll('[data-adm-set-active-cohort]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var cId = btn.getAttribute('data-adm-set-active-cohort');
+                    window.TrilhandoClassroom.setActiveCohortId(cId);
+                    renderAllViews();
+                });
+            });
+
+            container.querySelectorAll('[data-adm-open-cohort-chamada]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    adminFilterCohort = btn.getAttribute('data-adm-open-cohort-chamada');
+                    switchTab('admin-chamada');
+                });
+            });
+
+            container.querySelectorAll('[data-adm-delete-cohort]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var cId = btn.getAttribute('data-adm-delete-cohort');
+                    var cName = btn.getAttribute('data-adm-delete-cohort-name') || 'esta turma';
+                    if (window.confirm('Deseja excluir "' + cName + '"? (Os alunos desta turma serão movidos para a Turma 2026.1 original).')) {
+                        var r = window.TrilhandoClassroom.deleteCohortByAdmin(cId);
+                        if (!r.ok) alert(r.error);
+                        if (adminFilterCohort === cId) adminFilterCohort = 'all';
+                        renderAllViews();
+                    }
+                });
+            });
+
             var saveCloudBtn = document.getElementById('admSaveCloudBtn');
             if (saveCloudBtn) {
                 saveCloudBtn.addEventListener('click', async function() {
@@ -4827,7 +4992,14 @@ media = (n1 + n2) / <span class="s">2</span>
             }
 
             var allUsers = window.TrilhandoClassroom.getUsers();
-            var students = allUsers.filter(function(u) { return u.role === 'student'; });
+            var allStudents = allUsers.filter(function(u) { return u.role === 'student'; });
+            var cohortsList = window.TrilhandoClassroom.getCohorts ? window.TrilhandoClassroom.getCohorts() : [];
+            var defaultCohortId = window.TrilhandoClassroom.DEFAULT_COHORT_ID || 'turma_2026_1';
+            var activeCohortId = window.TrilhandoClassroom.getActiveCohortId ? window.TrilhandoClassroom.getActiveCohortId() : defaultCohortId;
+            var students = allStudents.filter(function(st) {
+                if (adminFilterCohort !== 'all' && (st.cohortId || defaultCohortId) !== adminFilterCohort) return false;
+                return true;
+            });
             var attendanceMap = window.TrilhandoClassroom.getAttendance();
             var schedule = window.TrilhandoClassroom.LESSONS_SCHEDULE || [];
             var currentLessonObj = schedule.find(function(l) { return l.key === adminChamadaLesson; }) || schedule[0];
@@ -4911,8 +5083,14 @@ media = (n1 + n2) / <span class="s">2</span>
                     <tr>
                         <td>
                             <strong style="color:#fff;font-size:0.88rem;">${escapeHtml(st.fullName)}</strong>
-                            <div style="font-size:0.72rem;color:#64748b;display:flex;align-items:center;gap:8px;margin-top:3px;">
-                                <span style="color:#94a3b8;">Senha protegida (SHA-256)</span>
+                            <div style="font-size:0.72rem;color:#64748b;display:flex;align-items:center;gap:8px;margin-top:3px;flex-wrap:wrap;">
+                                <select data-change-stu-cohort="${st.id}" style="background:#0f172a;color:#93c5fd;border:1px solid rgba(96,165,250,0.35);border-radius:6px;padding:1px 6px;font-size:0.7rem;cursor:pointer;" title="Trocar aluno de turma">
+                                    ${cohortsList.map(function(c) {
+                                        var isSel = (st.cohortId || defaultCohortId) === c.id;
+                                        return `<option value="${c.id}" ${isSel ? 'selected' : ''}>🏫 ${escapeHtml(c.shortName || c.name)}</option>`;
+                                    }).join('')}
+                                </select>
+                                <span style="color:#94a3b8;">SHA-256</span>
                                 <button type="button" data-reset-pass="${st.id}" data-reset-name="${escapeHtml(st.fullName)}" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:0.72rem;font-weight:700;">
                                     Redefinir senha
                                 </button>
@@ -4991,11 +5169,18 @@ media = (n1 + n2) / <span class="s">2</span>
                         </div>
                     </div>
 
-                    <!-- BUSCA E FILTRO DE STATUS ENXUTO -->
+                    <!-- BUSCA E FILTRO DE STATUS E TURMA -->
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
                         <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;">
-                            <input type="text" id="chamadaStudentSearch" class="tr-input" style="max-width:260px;padding:7px 12px;font-size:0.82rem;" placeholder="🔎 Buscar aluno..." value="${escapeHtml(adminChamadaSearch)}">
-                            <select id="chamadaStatusFilter" class="tr-input" style="max-width:210px;padding:7px 10px;font-size:0.82rem;background:#0f172a;color:#fff;">
+                            <select id="chamadaCohortFilter" class="tr-input" style="max-width:250px;padding:7px 10px;font-size:0.82rem;background:#0f172a;color:#6ee7b7;border-color:rgba(16,185,129,0.4);font-weight:700;">
+                                <option value="all" ${adminFilterCohort === 'all' ? 'selected' : ''}>🌎 Todas as Turmas (${allStudents.length})</option>
+                                ${cohortsList.map(function(c) {
+                                    var cnt = allStudents.filter(function(s) { return (s.cohortId || defaultCohortId) === c.id; }).length;
+                                    return `<option value="${c.id}" ${adminFilterCohort === c.id ? 'selected' : ''}>🏫 ${escapeHtml(c.shortName || c.name)} (${cnt})</option>`;
+                                }).join('')}
+                            </select>
+                            <input type="text" id="chamadaStudentSearch" class="tr-input" style="max-width:230px;padding:7px 12px;font-size:0.82rem;" placeholder="🔎 Buscar aluno..." value="${escapeHtml(adminChamadaSearch)}">
+                            <select id="chamadaStatusFilter" class="tr-input" style="max-width:200px;padding:7px 10px;font-size:0.82rem;background:#0f172a;color:#fff;">
                                 <option value="all" ${adminChamadaStatus === 'all' ? 'selected' : ''}>Todos (${students.length})</option>
                                 <option value="present" ${adminChamadaStatus === 'present' ? 'selected' : ''}>✅ Presentes (${presentInSelectedDay})</option>
                                 <option value="absent" ${adminChamadaStatus === 'absent' ? 'selected' : ''}>❌ Faltaram (${absentInSelectedDay})</option>
@@ -5008,8 +5193,14 @@ media = (n1 + n2) / <span class="s">2</span>
                                 ➕ Cadastrar Aluno Manualmente
                             </summary>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;">
-                                <input type="text" id="admQuickStuName" class="tr-input" style="width:190px;padding:6px 10px;font-size:0.8rem;" placeholder="Nome Completo">
-                                <input type="text" id="admQuickStuPass" class="tr-input" style="width:90px;padding:6px 10px;font-size:0.8rem;" placeholder="Senha" value="1234">
+                                <input type="text" id="admQuickStuName" class="tr-input" style="width:180px;padding:6px 10px;font-size:0.8rem;" placeholder="Nome Completo">
+                                <input type="text" id="admQuickStuPass" class="tr-input" style="width:80px;padding:6px 10px;font-size:0.8rem;" placeholder="Senha" value="1234">
+                                <select id="admQuickStuCohort" class="tr-input" style="width:150px;padding:6px 8px;font-size:0.78rem;background:#0f172a;color:#fff;">
+                                    ${cohortsList.map(function(c) {
+                                        var targetC = adminFilterCohort !== 'all' ? adminFilterCohort : activeCohortId;
+                                        return `<option value="${c.id}" ${c.id === targetC ? 'selected' : ''}>${escapeHtml(c.shortName || c.name)}</option>`;
+                                    }).join('')}
+                                </select>
                                 <button type="button" id="admQuickStuAddBtn" class="tr-btn-primary" style="padding:6px 12px;font-size:0.78rem;">Salvar</button>
                             </div>
                         </details>
@@ -5043,6 +5234,22 @@ media = (n1 + n2) / <span class="s">2</span>
                 </div>
             `;
 
+            var cohortSel = document.getElementById('chamadaCohortFilter');
+            if (cohortSel) {
+                cohortSel.addEventListener('change', function() {
+                    adminFilterCohort = cohortSel.value;
+                    renderAdminChamadaView();
+                });
+            }
+
+            container.querySelectorAll('[data-change-stu-cohort]').forEach(function(sel) {
+                sel.addEventListener('change', function() {
+                    var uid = sel.getAttribute('data-change-stu-cohort');
+                    window.TrilhandoClassroom.setStudentCohortByAdmin(uid, sel.value);
+                    renderAdminChamadaView();
+                });
+            });
+
             var stuSearch = document.getElementById('chamadaStudentSearch');
             if (stuSearch) {
                 stuSearch.addEventListener('input', function() {
@@ -5075,11 +5282,13 @@ media = (n1 + n2) / <span class="s">2</span>
             var quickAddBtn = document.getElementById('admQuickStuAddBtn');
             var quickNameInp = document.getElementById('admQuickStuName');
             var quickPassInp = document.getElementById('admQuickStuPass');
+            var quickCohortInp = document.getElementById('admQuickStuCohort');
             if (quickAddBtn && quickNameInp) {
                 var handleQuickAdd = function() {
                     var res = window.TrilhandoClassroom.registerStudentByAdmin(
                         quickNameInp.value,
-                        quickPassInp ? quickPassInp.value : '1234'
+                        quickPassInp ? quickPassInp.value : '1234',
+                        quickCohortInp ? quickCohortInp.value : undefined
                     );
                     var msgBox = document.getElementById('admQuickStuMsg');
                     if (!res.ok) {
@@ -5099,7 +5308,7 @@ media = (n1 + n2) / <span class="s">2</span>
             }
 
             function markEveryone(val, noticeText) {
-                window.TrilhandoClassroom.markAllAttendance(adminChamadaLesson, val);
+                window.TrilhandoClassroom.markAllAttendance(adminChamadaLesson, val, adminFilterCohort);
                 adminChamadaNotice = noticeText;
                 renderAdminChamadaView();
             }
@@ -5212,8 +5421,18 @@ media = (n1 + n2) / <span class="s">2</span>
 
             var homeworks = window.TrilhandoClassroom.HOMEWORKS_BY_LESSON || {};
             var allUsers = window.TrilhandoClassroom.getUsers();
-            var students = allUsers.filter(function(u) { return u.role === 'student'; });
-            var allSubs = window.TrilhandoClassroom.getSubmissions();
+            var allStudents = allUsers.filter(function(u) { return u.role === 'student'; });
+            var cohortsList = window.TrilhandoClassroom.getCohorts ? window.TrilhandoClassroom.getCohorts() : [];
+            var defaultCohortId = window.TrilhandoClassroom.DEFAULT_COHORT_ID || 'turma_2026_1';
+            var students = allStudents.filter(function(st) {
+                if (adminFilterCohort !== 'all' && (st.cohortId || defaultCohortId) !== adminFilterCohort) return false;
+                return true;
+            });
+            var allowedUserIds = new Set(students.map(function(s) { return s.id; }));
+            var allSubs = window.TrilhandoClassroom.getSubmissions().filter(function(s) {
+                if (adminFilterCohort !== 'all' && !allowedUserIds.has(s.userId)) return false;
+                return true;
+            });
 
             var filteredSubs = allSubs.filter(function(sub) {
                 if (adminFilterLesson !== 'all' && sub.lessonKey !== adminFilterLesson) return false;
@@ -5261,7 +5480,7 @@ media = (n1 + n2) / <span class="s">2</span>
                 `;
             }).join('');
 
-            var leaderboard = window.TrilhandoBeecrowd ? window.TrilhandoBeecrowd.getClassLeaderboard() : [];
+            var leaderboard = window.TrilhandoBeecrowd ? window.TrilhandoBeecrowd.getClassLeaderboard(adminFilterCohort) : [];
             var filteredLeaderboard = leaderboard.filter(function(row) {
                 if (adminFilterStudent !== 'all' && row.userId !== adminFilterStudent) return false;
                 if (adminFilterSearch) {
@@ -5344,6 +5563,16 @@ media = (n1 + n2) / <span class="s">2</span>
 
                     <!-- BARRA DE FILTROS -->
                     <div class="adm-filter-toolbar">
+                        <div>
+                            <label class="tr-field-label" for="admCorrCohortSelect">🏫 Turma:</label>
+                            <select id="admCorrCohortSelect" class="tr-input" style="background:#0f172a;color:#6ee7b7;border-color:rgba(16,185,129,0.4);font-weight:700;padding:7px 10px;font-size:0.82rem;">
+                                <option value="all" ${adminFilterCohort === 'all' ? 'selected' : ''}>🌎 Todas as Turmas (${allStudents.length})</option>
+                                ${cohortsList.map(function(c) {
+                                    var cnt = allStudents.filter(function(s) { return (s.cohortId || defaultCohortId) === c.id; }).length;
+                                    return `<option value="${c.id}" ${adminFilterCohort === c.id ? 'selected' : ''}>🏫 ${escapeHtml(c.shortName || c.name)} (${cnt})</option>`;
+                                }).join('')}
+                            </select>
+                        </div>
                         ${adminCorrecoesSubTab === 'tarefas' ? `
                         <div>
                             <label class="tr-field-label" for="admCorrLessonSelect">📚 Aula:</label>
@@ -5427,10 +5656,20 @@ media = (n1 + n2) / <span class="s">2</span>
             var clearBtn = document.getElementById('correcoesClearFiltersBtn');
             if (clearBtn) {
                 clearBtn.addEventListener('click', function() {
+                    adminFilterCohort = 'all';
                     adminFilterLesson = 'all';
                     adminFilterStudent = 'all';
                     adminFilterSearch = '';
                     adminFilterStatus = 'all';
+                    renderAdminCorrecoesView();
+                });
+            }
+
+            var corrCohortSel = document.getElementById('admCorrCohortSelect');
+            if (corrCohortSel) {
+                corrCohortSel.addEventListener('change', function() {
+                    adminFilterCohort = corrCohortSel.value;
+                    adminFilterStudent = 'all';
                     renderAdminCorrecoesView();
                 });
             }
@@ -5830,6 +6069,21 @@ media = (n1 + n2) / <span class="s">2</span>
                 passConfirmInp.value = '';
             }
 
+            var cohortWrap = document.getElementById('gateCohortWrap');
+            var cohortSel = document.getElementById('gateCohortSelect');
+            if (cohortWrap && cohortSel && window.TrilhandoClassroom.getCohorts) {
+                var cohorts = window.TrilhandoClassroom.getCohorts();
+                var activeCId = window.TrilhandoClassroom.getActiveCohortId();
+                if (gateMode === 'register' && cohorts.length > 0) {
+                    cohortWrap.style.display = cohorts.length > 1 ? 'block' : 'none';
+                    cohortSel.innerHTML = cohorts.map(function(c) {
+                        return `<option value="${c.id}" ${c.id === activeCId ? 'selected' : ''}>🏫 ${escapeHtml(c.name)}</option>`;
+                    }).join('');
+                } else {
+                    cohortWrap.style.display = 'none';
+                }
+            }
+
             if (gateMode === 'admin') {
                 if (titleText) titleText.textContent = 'Login de Administrador (ADM)';
                 if (subtitleText) subtitleText.innerHTML = 'Entre com a identificação da coordenação/tutores e a senha de administrador.';
@@ -5978,11 +6232,16 @@ media = (n1 + n2) / <span class="s">2</span>
                 }
 
                 try {
+                    var cohortSelEl = document.getElementById('gateCohortSelect');
+                    var selectedCohortId = (gateMode === 'register' && cohortSelEl && cohortSelEl.value)
+                        ? cohortSelEl.value
+                        : (window.TrilhandoClassroom.getActiveCohortId ? window.TrilhandoClassroom.getActiveCohortId() : undefined);
                     var res = window.TrilhandoClassroom.loginOrRegister({
                         fullName: fullName,
                         password: password,
                         confirmPassword: gateMode === 'register' ? confirmPassword : password,
-                        mode: gateMode
+                        mode: gateMode,
+                        cohortId: selectedCohortId
                     });
 
                     var errBox = document.getElementById('gateErrorBox');

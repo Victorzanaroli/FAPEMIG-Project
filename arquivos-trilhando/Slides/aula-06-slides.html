@@ -3,56 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aula 06 — Sprint Final, Integração IA &amp; Pitch | Trilhando o Caminho do Código</title>
+    <title>Aula 06 — Ambiente Virtual (venv), Antigravity, Revisão Flet, T1 &amp; Projeto Final | Trilhando o Caminho do Código</title>
     <link rel="stylesheet" href="slides-style.css">
     <style>
         .pillar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 10px 0; }
         .pillar-card { background: rgba(255,255,255,.04); border: 1.5px solid rgba(255,255,255,.12); border-radius: 16px; padding: 16px 14px; text-align: center; }
         .pillar-icon { font-size: 2.1rem; margin-bottom: 6px; }
-        .pillar-name { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 800; color: #00e5ff; margin-bottom: 5px; }
+        .pillar-name { font-family: 'JetBrains Mono', monospace; font-size: 1.02rem; font-weight: 800; color: #00e5ff; margin-bottom: 5px; }
         .pillar-label { font-size: .78rem; color: #94a3b8; line-height: 1.45; }
 
         .step-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(37,99,235,.22); border: 1px solid rgba(0,229,255,.35); border-radius: 100px; padding: 5px 16px; font-size: .75rem; font-weight: 700; color: #00e5ff; letter-spacing: .5px; margin-bottom: 6px; text-transform: uppercase; }
-        .engage-label { display: inline-flex; align-items: center; gap: 6px; background: rgba(245,158,11,.15); border: 1px solid rgba(245,158,11,.45); border-radius: 8px; padding: 4px 12px; font-size: .76rem; font-weight: 700; color: #f59e0b; margin-bottom: 6px; }
+        .engage-label { display: inline-flex; align-items: center; gap: 6px; background: rgba(245,158,11,.15); border: 1px solid rgba(245,158,11,.45); border-radius: 8px; padding: 4px 12px; font-size: .76rem; font-weight: 700; color: #f59e0b; }
 
-        .prompt-code { background: #040916; border: 1px solid rgba(0,229,255,.25); border-radius: 10px; padding: 12px 16px; font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: #a7f3d0; line-height: 1.65; white-space: pre-wrap; margin: 6px 0; }
+        .code-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+        .copy-inline-btn {
+            background: rgba(0, 229, 255, 0.12);
+            border: 1px solid rgba(0, 229, 255, 0.4);
+            color: #00e5ff;
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .copy-inline-btn:hover {
+            background: #00e5ff;
+            color: #040916;
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+        }
+        .copy-inline-btn.copied {
+            background: #10b981 !important;
+            border-color: #10b981 !important;
+            color: #04130e !important;
+        }
+
+        .prompt-code {
+            background: #040916;
+            border: 1px solid rgba(0,229,255,.25);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .82rem;
+            color: #a7f3d0;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            margin: 6px 0;
+            user-select: text;
+        }
         .prompt-code .kw { color: #00e5ff; font-weight: 700; }
         .prompt-code .str { color: #fde68a; }
         .prompt-code .cm { color: #64748b; font-style: italic; }
         .prompt-code .fn { color: #c084fc; }
         .prompt-code .num { color: #fb923c; }
 
-        .summary-item { display: flex; align-items: flex-start; gap: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 9px 14px; }
-        .summary-check { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
-        .summary-text { font-size: .82rem; color: #cbd5e1; line-height: 1.45; }
+        .summary-item { display: flex; align-items: flex-start; gap: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 10px 14px; }
+        .summary-check { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+        .summary-text { font-size: .83rem; color: #cbd5e1; line-height: 1.5; }
         .summary-text strong { color: #fff; display: block; margin-bottom: 2px; }
 
         .hw-gate-card {
             background: radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.22), rgba(10, 18, 38, 0.95));
             border: 2px solid rgba(0, 229, 255, 0.45);
             border-radius: 22px;
-            padding: 32px;
+            padding: 28px;
             text-align: center;
-            max-width: 780px;
+            max-width: 820px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
             box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55);
         }
-        .hw-gate-icon { font-size: 3.4rem; }
+        .hw-gate-icon { font-size: 3.1rem; }
         .hw-gate-btn {
             background: linear-gradient(135deg, #2563eb, #00e5ff);
             color: #fff;
             border: none;
-            padding: 14px 28px;
+            padding: 13px 26px;
             border-radius: 14px;
             font-weight: 800;
-            font-size: 1rem;
+            font-size: 0.98rem;
             cursor: pointer;
             box-shadow: 0 10px 30px rgba(0, 229, 255, 0.35);
             transition: transform .2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
         .hw-gate-btn:hover { transform: translateY(-3px) scale(1.02); }
     </style>
@@ -87,40 +138,44 @@
 
     <main class="presentation-stage">
 
-        <!-- SLIDE 1 — CAPA DA AULA 06 -->
+        <!-- =========================================================================
+             SLIDE 1 — CAPA DA AULA 06
+             ========================================================================= -->
         <section class="slide active">
             <div class="slide-header">
-                <span class="slide-step">MÓDULO 06 • SPRINT FINAL, INTEGRAÇÃO IA, TESTES &amp; ENSAIO DO PITCH</span>
-                <h1 class="slide-title">Reta Final: Polimento do App &amp; Ensaio Geral</h1>
-                <p class="slide-subtitle">Preparando o código, a blindagem e a apresentação de 3 atos para a Feira de Soluções (09/12)!</p>
+                <span class="slide-step">AULA 06 • 02/12/2026 • AMBIENTE PROFISSIONAL, ANTIGRAVITY, T1 &amp; PROJETO FINAL</span>
+                <h1 class="slide-title">Configurando o Antigravity, Ambiente <code>venv</code> &amp; Início do Projeto!</h1>
+                <p class="slide-subtitle">Hoje vamos preparar nossas máquinas do laboratório para rodar o Flet no Antigravity, revisar a Aula 05, responder o T1 e começar o App Final!</p>
             </div>
             <div class="slide-body">
                 <div class="pillar-grid">
                     <div class="pillar-card" style="border-color:rgba(0,229,255,.4);background:rgba(0,229,255,.06)">
-                        <div class="pillar-icon">🤖</div>
-                        <div class="pillar-name">GEMINI.md</div>
-                        <div class="pillar-label">Regras de contexto para a IA ajudar no polimento do projeto sem sair do que dominamos!</div>
+                        <div class="pillar-icon">📧</div>
+                        <div class="pillar-name">1. E-mail &amp; Antigravity</div>
+                        <div class="pillar-label">Criar conta Gmail de laboratório (com idade +18) para liberar o acesso ao editor com IA Antigravity!</div>
+                    </div>
+                    <div class="pillar-card" style="border-color:rgba(16,185,129,.45)">
+                        <div class="pillar-icon">🐍</div>
+                        <div class="pillar-name" style="color:#34d399">2. Ambiente venv</div>
+                        <div class="pillar-label">Criar e ativar o ambiente virtual (<code>venv</code>) + extensão Python para rodar códigos Flet nos PCs do laboratório!</div>
                     </div>
                     <div class="pillar-card" style="border-color:rgba(139,92,246,.4)">
-                        <div class="pillar-icon">🛡️</div>
-                        <div class="pillar-name" style="color:#a78bfa">Blindagem Total</div>
-                        <div class="pillar-label">Revisão de <code>try/except</code>, campos vazios e atualização visual com <code>page.update()</code>.</div>
-                    </div>
-                    <div class="pillar-card" style="border-color:rgba(16,185,129,.4)">
-                        <div class="pillar-icon">🔄</div>
-                        <div class="pillar-name" style="color:#34d399">Teste Cruzado</div>
-                        <div class="pillar-label">Dupla A testa o app da Dupla B tentando encontrar bugs antes do dia da Feira!</div>
+                        <div class="pillar-icon">📱</div>
+                        <div class="pillar-name" style="color:#a78bfa">3. Revisão Aula 05</div>
+                        <div class="pillar-label">Resumo expresso de <code>Flet</code> para quem faltou na última aula já conseguir criar telas hoje!</div>
                     </div>
                     <div class="pillar-card" style="border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.06)">
-                        <div class="pillar-icon">🎤</div>
-                        <div class="pillar-name" style="color:#fbbf24">Pitch em 3 Atos</div>
-                        <div class="pillar-label">1) Problema Real/ODS → 2) Demo ao Vivo → 3) Bastidores do Código Python!</div>
+                        <div class="pillar-icon">📋</div>
+                        <div class="pillar-name" style="color:#fbbf24">4. Pós-Teste T1 &amp; App</div>
+                        <div class="pillar-label">Responder o Formulário Oficial T1 (UFCI-MG &amp; FAPEMIG) e colocar a mão na massa no Projeto Final!</div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- SLIDE 2 — BLOCO 1: QUIZ ESTILO NOTEBOOK LM (10 QUESTÕES DA AULA 05) -->
+        <!-- =========================================================================
+             SLIDE 2 — BLOCO 1: QUIZ DE AQUECIMENTO (10 QUESTÕES DA AULA 05)
+             ========================================================================= -->
         <section class="slide">
             <div class="slide-header" style="margin-bottom:10px">
                 <span class="step-badge">⚡ Bloco 1 — Quiz Interativo de Aquecimento (10 Questões)</span>
@@ -131,201 +186,370 @@
             </div>
         </section>
 
-        <!-- SLIDE 3 — TÓPICO 1: INTEGRAÇÃO COM IA E GEMINI.MD (EXPLICAÇÃO 1/2) -->
+        <!-- =========================================================================
+             SLIDE 3 — PASSO 1: CRIANDO O E-MAIL GMAIL (+18) PARA USAR O ANTIGRAVITY
+             ========================================================================= -->
         <section class="slide">
             <div class="slide-header">
-                <span class="step-badge">🤖 Tópico 1 • Co-Piloto IA &amp; Checklist — Explicação (1/2)</span>
-                <h2 class="slide-title">Configurando o Co-Piloto com <code>GEMINI.md</code></h2>
-                <p class="slide-subtitle">Um bom desenvolvedor orienta a IA com o contexto exato do projeto e as ferramentas permitidas!</p>
+                <span class="step-badge">📧 Passo 1 • Conta Google para o Antigravity</span>
+                <h2 class="slide-title">Criando um E-mail Gmail Novo para o Laboratório</h2>
+                <p class="slide-subtitle">O editor <strong>Google Antigravity</strong> exige uma conta Google configurada com idade de adulto (+18 anos) para liberar as ferramentas de IA!</p>
             </div>
             <div class="slide-body">
-                <div class="grid-2" style="gap:18px;align-items:start">
-                    <div class="content-box" style="background:rgba(0,0,0,.45)">
-                        <span class="engage-label" style="margin-bottom:6px">📄 Arquivo GEMINI.md na pasta do projeto</span>
-                        <div class="prompt-code" style="font-size:.82rem;line-height:1.65">
-<span class="kw"># REGRAS DO NOSSO PROJETO FINAL</span>
-1. Nosso app resolve: [Descreva o problema/ODS da dupla]
-2. Use apenas Python + Flet básico:
-   - Variáveis, if/elif/else, try/except
-   - Laços while e for
-   - Listas [] e Dicionários {}
-   - Funções def e controles Flet (Text, TextField, ElevatedButton, Column, Row, NavigationBar)
-3. Comente cada bloco em português simples!
+                <div class="grid-2" style="gap:18px;align-items:stretch">
+                    <div class="content-box" style="border-color:rgba(0,229,255,.45)">
+                        <h4 style="color:#00e5ff;margin-bottom:10px">🛠️ Passo a Passo Rápido no Gmail:</h4>
+                        <ol style="font-size:.86rem;color:#e2e8f0;line-height:1.78;padding-left:18px">
+                            <li>Abra o navegador e acesse <strong>accounts.google.com/signup</strong> (ou clique em <em>"Criar conta"</em> → <em>"Para uso pessoal"</em>).</li>
+                            <li>Digite seu <strong>Nome</strong> e escolha um e-mail fácil de lembrar (ex: <code>seunome.trilhando2026@gmail.com</code>).</li>
+                            <li>Anote o e-mail e a senha no bloco de notas ou no celular para não esquecer!</li>
+                            <li>Assim que criar, abra o programa <strong>Antigravity</strong> no PC e faça login com esse novo e-mail!</li>
+                        </ol>
+                    </div>
+
+                    <div class="content-box warn-box" style="border:2px solid #f59e0b;background:rgba(245,158,11,.1)">
+                        <h4 style="color:#fbbf24;margin-bottom:10px;font-size:1.05rem">🚨 ATENÇÃO OBRIGATÓRIA: Data de Nascimento (+18 Anos)!</h4>
+                        <p style="font-size:.88rem;color:#fef3c7;line-height:1.65;margin-bottom:12px">
+                            Na tela em que o Google pedir sua <strong>Data de Nascimento</strong> para esse e-mail "falso" de laboratório, <strong>VOCÊ PRECISA COLOCAR UM ANO QUE DÊ MAIS DE 18 ANOS</strong>!
+                        </p>
+                        <div class="prompt-code" style="border-color:#f59e0b;color:#fde68a;font-size:.86rem">
+✅ Exemplo de Ano de Nascimento que funciona:
+Dia: 10  |  Mês: Maio  |  Ano: 2000 (ou 2002, 2004...)
+
+❌ NÃO coloque 2011, 2012 ou 2013 neste e-mail de teste!
+(Se colocar menor de 18 anos, o Google bloqueia o login no Antigravity!)
                         </div>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 4 — PASSO 2: EXTENSÃO DE PYTHON NO ANTIGRAVITY
+             ========================================================================= -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="step-badge">🧩 Passo 2 • Preparando o Antigravity</span>
+                <h2 class="slide-title">Instalando a Extensão de Python &amp; Abrindo sua Pasta</h2>
+                <p class="slide-subtitle">Com o Antigravity aberto e logado, vamos ativar o suporte ao Python em 3 cliques!</p>
+            </div>
+            <div class="slide-body">
+                <div class="grid-3" style="gap:16px;align-items:stretch">
+                    <div class="content-box" style="border-color:rgba(0,229,255,.4)">
+                        <div style="font-size:2rem;margin-bottom:6px">📁</div>
+                        <h4 style="color:#00e5ff;margin-bottom:6px">1. Abra a Pasta do Projeto</h4>
+                        <p style="font-size:.84rem;color:#cbd5e1;line-height:1.6">
+                            Crie uma pasta na Área de Trabalho (ou Documentos) chamada <code>meu_projeto</code>.<br><br>
+                            No Antigravity, clique em <strong>File → Open Folder</strong> e selecione a sua pasta!
+                        </p>
+                    </div>
+
+                    <div class="content-box" style="border-color:rgba(139,92,246,.45)">
+                        <div style="font-size:2rem;margin-bottom:6px">🧩</div>
+                        <h4 style="color:#c4b5fd;margin-bottom:6px">2. Instale a Extensão Python</h4>
+                        <p style="font-size:.84rem;color:#cbd5e1;line-height:1.6">
+                            Na barra lateral esquerda, clique no ícone de <strong>4 quadradinhos (Extensions)</strong> ou aperte <code>Ctrl + Shift + X</code>.<br><br>
+                            Digite <strong><code>Python</code></strong> na busca e clique em <strong>Install</strong> na primeira opção oficial!
+                        </p>
+                    </div>
+
+                    <div class="content-box" style="border-color:rgba(16,185,129,.45)">
+                        <div style="font-size:2rem;margin-bottom:6px">💻</div>
+                        <h4 style="color:#34d399;margin-bottom:6px">3. Abra o Terminal Integrado</h4>
+                        <p style="font-size:.84rem;color:#cbd5e1;line-height:1.6">
+                            No menu do topo, clique em <strong>Terminal → New Terminal</strong> (ou aperte o atalho <code>Ctrl + '</code> ou <code>Ctrl + Shift + '</code>).<br><br>
+                            O painel do terminal vai abrir na parte de baixo da tela!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 5 — PASSO 3 (PARTE 1): O QUE É O VENV E COMO CRIAR / ATIVAR NO TERMINAL
+             ========================================================================= -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="step-badge" style="background:rgba(16,185,129,.2);border-color:#10b981;color:#6ee7b7">🐍 Passo 3 • Ambiente Virtual (venv) — Obrigatório nos PCs do Laboratório!</span>
+                <h2 class="slide-title">Criando e Ativando o <code>venv</code> no Terminal do Antigravity</h2>
+                <p class="slide-subtitle">Nos computadores do laboratório da faculdade, o Flet só roda se criarmos e ativarmos o Ambiente Virtual (<code>venv</code>) dentro da pasta!</p>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2" style="gap:16px;align-items:start">
+                    <div class="content-box" style="background:rgba(0,0,0,.48);border-color:rgba(16,185,129,.45)">
+                        <div class="code-topbar">
+                            <span class="engage-label" style="border-color:#10b981;color:#6ee7b7;background:rgba(16,185,129,.15)">🐧 Comandos para Linux / Git Bash (Terminal do Lab)</span>
+                            <button type="button" class="copy-inline-btn" data-copy-target="venvLinuxCode">📋 Copiar Comandos</button>
+                        </div>
+                        <div class="prompt-code" id="venvLinuxCode" style="font-size:.83rem;line-height:1.7">
+<span class="cm"># 1º) Criar a pasta do ambiente virtual chamada "venv":</span>
+<span class="kw">python3 -m venv venv</span>
+
+<span class="cm"># 2º) ATIVAR o ambiente virtual (vai aparecer "(venv)" no começo da linha!):</span>
+<span class="kw">source venv/bin/activate</span>
+
+<span class="cm"># 3º) Instalar o Flet dentro do seu venv:</span>
+<span class="kw">pip install flet</span>
+
+<span class="cm"># 4º) Rodar o seu aplicativo:</span>
+<span class="kw">python main.py</span>
+                        </div>
+                    </div>
+
+                    <div class="content-box" style="background:rgba(0,0,0,.48);border-color:rgba(0,229,255,.4)">
+                        <div class="code-topbar">
+                            <span class="engage-label">🪟 Se o Terminal do PC for Windows (PowerShell / CMD)</span>
+                            <button type="button" class="copy-inline-btn" data-copy-target="venvWinCode">📋 Copiar Comandos</button>
+                        </div>
+                        <div class="prompt-code" id="venvWinCode" style="font-size:.83rem;line-height:1.7">
+<span class="cm"># 1º) Criar a pasta do ambiente virtual chamada "venv":</span>
+<span class="kw">python -m venv venv</span>
+
+<span class="cm"># 2º) ATIVAR o venv no Windows (PowerShell ou CMD):</span>
+<span class="kw">.\venv\Scripts\activate</span>
+<span class="cm"># (Se for Git Bash no Windows: source venv/Scripts/activate)</span>
+
+<span class="cm"># 3º) Instalar o Flet dentro do seu venv:</span>
+<span class="kw">pip install flet</span>
+
+<span class="cm"># 4º) Rodar o seu aplicativo:</span>
+<span class="kw">python main.py</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-box tip-box" style="margin-top:10px;padding:10px 16px">
+                    <p style="font-size:.84rem;color:#e2e8f0;text-align:center">
+                        💡 <strong>Como saber se deu certo?</strong> Quando você roda o <code>source venv/bin/activate</code> (ou <code>.\venv\Scripts\activate</code>), aparece escrito <strong style="color:#34d399"><code>(venv)</code></strong> em verde no cantinho esquerdo do terminal!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 6 — PASSO 3 (PARTE 2): TESTANDO SE O FLET ABRIU A JANELA!
+             ========================================================================= -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="step-badge">🚀 Passo 3 • Teste Rápido do Ambiente</span>
+                <h2 class="slide-title">Testando sua Primeira Janela Flet dentro do <code>(venv)</code></h2>
+                <p class="slide-subtitle">Crie um arquivo chamado <code>main.py</code> na sua pasta, cole o código abaixo e rode no terminal com o <code>(venv)</code> ativado!</p>
+            </div>
+            <div class="slide-body">
+                <div class="content-box" style="background:rgba(0,0,0,.48)">
+                    <div class="code-topbar">
+                        <span class="engage-label">🐍 Arquivo: main.py — Teste do Ambiente Virtual + Flet</span>
+                        <button type="button" class="copy-inline-btn" data-copy-target="testeVenvFletCode">📋 Copiar Código</button>
+                    </div>
+                    <div class="prompt-code" id="testeVenvFletCode" style="font-size:.83rem;line-height:1.68">
+<span class="kw">import</span> flet <span class="kw">as</span> ft
+
+<span class="kw">def</span> <span class="fn">main</span>(page: ft.Page):
+    page.title = <span class="str">"Ambiente venv Funcionando!"</span>
+    page.theme_mode = ft.ThemeMode.DARK
+    page.vertical_alignment = ft.MainAxisAlignment.CENTER
+    page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
+
+    mensagem = ft.<span class="fn">Text</span>(<span class="str">"🚀 Meu Flet no Antigravity está pronto!"</span>, size=<span class="num">22</span>, weight=ft.FontWeight.BOLD, color=<span class="str">"cyan"</span>)
+    page.<span class="fn">add</span>(mensagem)
+
+ft.<span class="fn">app</span>(target=main)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 7 — REVISÃO EXPRESSA DA AULA 05 (PARTE 1/2) PARA QUEM FALTOU
+             ========================================================================= -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="step-badge" style="background:rgba(139,92,246,.22);border-color:#a78bfa;color:#c4b5fd">📱 Revisão Expressa da Aula 05 (1/2) • Para quem faltou ou quer relembrar!</span>
+                <h2 class="slide-title">Os 4 Componentes Essenciais de Todo Aplicativo Flet</h2>
+                <p class="slide-subtitle">Com apenas estas 4 peças você já constrói qualquer tela interativa para o seu Projeto Final!</p>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2" style="gap:14px">
+                    <div class="summary-item" style="border-color:rgba(0,229,255,.35)">
+                        <span class="summary-check">1️⃣</span>
+                        <div class="summary-text">
+                            <strong style="color:#00e5ff"><code>ft.Text("Texto", size=20, color="cyan")</code> — Rótulos e Títulos</strong>
+                            Exibe textos, títulos e resultados na janela (é o "substituto visual" do <code>print()</code>!). Para mudar o texto depois, alteramos <code>meu_texto.value = "Novo texto"</code>.
+                        </div>
+                    </div>
+                    <div class="summary-item" style="border-color:rgba(16,185,129,.35)">
+                        <span class="summary-check">2️⃣</span>
+                        <div class="summary-text">
+                            <strong style="color:#34d399"><code>ft.TextField(label="Digite aqui")</code> — Caixinha de Digitação</strong>
+                            Permite que o usuário digite nomes, números ou tarefas (substitui o <code>input()</code>!). Lemos o que foi digitado usando <code>campo.value</code>.
+                        </div>
+                    </div>
+                    <div class="summary-item" style="border-color:rgba(245,158,11,.35)">
+                        <span class="summary-check">3️⃣</span>
+                        <div class="summary-text">
+                            <strong style="color:#fbbf24"><code>ft.ElevatedButton("Salvar", on_click=minha_funcao)</code> — Botão de Ação</strong>
+                            Quando o usuário clica no botão, ele chama automaticamente a função Python (<code>def minha_funcao(e):</code>) que você criou!
+                        </div>
+                    </div>
+                    <div class="summary-item" style="border-color:rgba(139,92,246,.35)">
+                        <span class="summary-check">4️⃣</span>
+                        <div class="summary-text">
+                            <strong style="color:#c4b5fd"><code>page.add(...)</code> e <code>page.update()</code> — Colocar e Atualizar na Tela</strong>
+                            <code>page.add()</code> coloca os elementos na janela. E toda vez que mudamos um valor dentro de um clique, chamamos <code>page.update()</code> para atualizar a tela!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 8 — REVISÃO EXPRESSA DA AULA 05 (PARTE 2/2): MOLDE COMPLETO COM LISTA + FLET
+             ========================================================================= -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="step-badge" style="background:rgba(139,92,246,.22);border-color:#a78bfa;color:#c4b5fd">📱 Revisão Expressa da Aula 05 (2/2) • Molde Pronto para o Projeto Final!</span>
+                <h2 class="slide-title">Exemplo Completo: Cadastro Visual com <code>Flet</code> + <code>Lista</code> + <code>try/except</code></h2>
+                <p class="slide-subtitle">Você pode copiar este molde base e pedir ajuda ao Antigravity / Chat IA para adaptar ao tema da sua dupla!</p>
+            </div>
+            <div class="slide-body">
+                <div class="content-box" style="background:rgba(0,0,0,.48)">
+                    <div class="code-topbar">
+                        <span class="engage-label">🐍 Molde Base Completo (TextField + Dropdown + Botão + Lista na Tela)</span>
+                        <button type="button" class="copy-inline-btn" data-copy-target="moldeRevisaoAula05Code">📋 Copiar Molde</button>
+                    </div>
+                    <div class="prompt-code" id="moldeRevisaoAula05Code" style="font-size:.77rem;line-height:1.52;max-height:310px;overflow-y:auto">
+<span class="kw">import</span> flet <span class="kw">as</span> ft
+
+registros = []  <span class="cm"># Lista que guarda os cadastros do aplicativo</span>
+
+<span class="kw">def</span> <span class="fn">main</span>(page: ft.Page):
+    page.title = <span class="str">"Nosso Projeto Final — UFCI-MG &amp; FAPEMIG"</span>
+    page.theme_mode = ft.ThemeMode.DARK
+    page.scroll = ft.ScrollMode.AUTO
+
+    titulo = ft.<span class="fn">Text</span>(<span class="str">"🌟 Cadastro Inteligente do App"</span>, size=<span class="num">24</span>, weight=ft.FontWeight.BOLD, color=<span class="str">"cyan"</span>)
+    campo_nome = ft.<span class="fn">TextField</span>(label=<span class="str">"Nome ou Item"</span>, width=<span class="num">320</span>)
+    campo_valor = ft.<span class="fn">TextField</span>(label=<span class="str">"Valor ou Quantidade (número)"</span>, width=<span class="num">320</span>)
+    aviso = ft.<span class="fn">Text</span>(<span class="str">""</span>, size=<span class="num">16</span>)
+    lista_visual = ft.<span class="fn">Column</span>()
+
+    <span class="kw">def</span> <span class="fn">salvar_click</span>(e):
+        <span class="kw">if</span> campo_nome.value.<span class="fn">strip</span>() == <span class="str">""</span>:
+            aviso.value = <span class="str">"⚠️ Preencha o nome antes de salvar!"</span>
+            aviso.color = <span class="str">"orange"</span>
+            page.<span class="fn">update</span>()
+            <span class="kw">return</span>
+        <span class="kw">try</span>:
+            qtd = <span class="fn">float</span>(campo_valor.value)
+            registros.<span class="fn">append</span>({<span class="str">"nome"</span>: campo_nome.value, <span class="str">"qtd"</span>: qtd})
+            lista_visual.controls.<span class="fn">append</span>(ft.<span class="fn">Text</span>(<span class="str">f"✅ {campo_nome.value} — Qtd: {qtd}"</span>))
+            aviso.value = <span class="str">f"🎉 Salvo! Total de registros: {len(registros)}"</span>
+            aviso.color = <span class="str">"green"</span>
+            campo_nome.value = <span class="str">""</span>
+            campo_valor.value = <span class="str">""</span>
+        <span class="kw">except</span> <span class="fn">ValueError</span>:
+            aviso.value = <span class="str">"🚨 Digite apenas números no campo de valor!"</span>
+            aviso.color = <span class="str">"red"</span>
+        page.<span class="fn">update</span>()
+
+    botao = ft.<span class="fn">ElevatedButton</span>(<span class="str">"➕ Adicionar Registro"</span>, on_click=salvar_click)
+    page.<span class="fn">add</span>(titulo, campo_nome, campo_valor, botao, aviso, ft.<span class="fn">Divider</span>(), lista_visual)
+
+ft.<span class="fn">app</span>(target=main)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 9 — FORMULÁRIO OFICIAL PÓS-TESTE (T1) — UFCI-MG & FAPEMIG
+             ========================================================================= -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="step-badge" style="background:rgba(245,158,11,.22);border-color:#f59e0b;color:#fcd34d">📋 Etapa Oficial da Pesquisa • Pós-Teste (T1) — UFCI-MG &amp; FAPEMIG</span>
+                <h2 class="slide-title">Respondendo ao Questionário Final (T1)</h2>
+                <p class="slide-subtitle">Antes de começarmos a programar o Projeto Final, vamos responder ao formulário que mede a nossa evolução desde o 1º dia!</p>
+            </div>
+            <div class="slide-body">
+                <div class="hw-gate-card" style="border-color:rgba(245,158,11,.6);background:radial-gradient(circle at 20% 20%, rgba(245,158,11,.18), rgba(10,18,38,.96))">
+                    <div style="display:flex;align-items:center;gap:14px;margin-bottom:4px">
+                        <img src="../Imagens/logo-cefet.jpg" alt="UFCI-MG" style="height:44px;border-radius:10px;border:1.5px solid rgba(94,212,200,.4);padding:3px 8px;background:#0B1D2C">
+                        <img src="../Imagens/logo-fapemig.jpg" alt="FAPEMIG" style="height:44px;border-radius:10px;border:1.5px solid rgba(94,212,200,.4);padding:3px 8px;background:#0B1D2C">
+                    </div>
+                    <span class="tr-badge-cyan" style="border-color:#f59e0b;color:#fcd34d;background:rgba(245,158,11,.15)">📊 AVALIAÇÃO DIAGNÓSTICA FINAL (T1) • PESQUISA FAPEMIG</span>
+                    <h3 style="font-size:1.38rem;color:#fff;font-weight:800">Mostre o quanto você evoluiu!</h3>
+                    <ul style="text-align:left;font-size:.86rem;color:#e2e8f0;line-height:1.75;max-width:640px">
+                        <li><strong>1. Nome Completo Obrigatório:</strong> Digite seu nome completo igual ao da chamada para validarmos sua participação e certificado de 30h.</li>
+                        <li><strong>2. Individual e Sem Consultas:</strong> Responda aos 10 desafios de lógica com calma e atenção, sem pesquisar no Google.</li>
+                        <li><strong>3. Avalie nossa Plataforma e o Chatbot IA:</strong> Na última seção, conte o que achou do site <em>Trilhando Classroom</em> e do Tutor Gemini!</li>
+                    </ul>
+                    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:6px">
+                        <a href="https://docs.google.com/forms/d/1cti5P6zpnqMxsRky83t9_mzwyhQPSM-l3XNMAq9LNyU/viewform" target="_blank" id="linkFormularioT1Oficial" class="hw-gate-btn" style="background:linear-gradient(135deg,#f59e0b,#eab308);color:#0f172a;box-shadow:0 10px 30px rgba(245,158,11,.35)">
+                            📋 Clique Aqui para Abrir o Formulário T1 Oficial
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             SLIDE 10 — MÃO NA MASSA: INÍCIO DO PROJETO FINAL DOS ALUNOS!
+             ========================================================================= -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="step-badge" style="background:rgba(16,185,129,.22);border-color:#10b981;color:#6ee7b7">🚀 Agora a Aula é de Vocês! • Sprint de Criação do Projeto Final</span>
+                <h2 class="slide-title">Mão na Massa: Construindo o Aplicativo Final da Dupla!</h2>
+                <p class="slide-subtitle">Use o Antigravity com seu <code>(venv)</code> ativado e o nosso Chatbot IA para construir o app que vocês vão apresentar na Feira (09/12)!</p>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2" style="gap:18px;align-items:stretch">
+                    <div class="content-box" style="border-color:rgba(0,229,255,.45)">
+                        <h4 style="color:#00e5ff;margin-bottom:8px">🎯 Roteiro para Começar Seu Projeto Agora:</h4>
+                        <ol style="font-size:.85rem;color:#e2e8f0;line-height:1.78;padding-left:18px">
+                            <li><strong>Escolham o Tema / Problema Real:</strong> Pode ser um sistema de saúde/IMC, organizador de estudos, controle de gastos, quiz educativo, doações/ODS ou utilitário escolar!</li>
+                            <li><strong>Usem o Molde do Slide 8:</strong> Copiem o molde base do Flet para o arquivo <code>main.py</code> dentro do Antigravity.</li>
+                            <li><strong>Peçam Ajuda à IA com BONS Prompts:</strong> Lembrem de dizer para a IA usar apenas <code>Flet</code>, <code>Listas/Dicionários</code>, <code>def</code> e <code>try/except</code>!</li>
+                            <li><strong>Testem a Janela a Cada Mudança:</strong> Rodem <code>python main.py</code> no terminal com o <code>(venv)</code> ativado!</li>
+                        </ol>
+                    </div>
+
                     <div class="content-box tip-box">
-                        <h4>✅ Os 5 Requisitos Obrigatórios do App Final</h4>
-                        <ul style="font-size:.85rem;color:#e2e8f0;line-height:1.85;padding-left:18px">
-                            <li><strong>1. Interface Flet Funcional:</strong> Janela com título, tema e botões com <code>on_click</code>.</li>
-                            <li><strong>2. Coleção de Dados:</strong> Pelo menos 1 <code>Lista</code> ou <code>Dicionário</code> guardando registros.</li>
-                            <li><strong>3. Modularização:</strong> Funções definidas com <code>def</code>.</li>
-                            <li><strong>4. Decisão / Repetição:</strong> Uso de <code>if/else</code> e/ou <code>for/while</code>.</li>
-                            <li><strong>5. Blindagem:</strong> Proteção com <code>try/except</code> ou validação de campos vazios!</li>
+                        <h4 style="margin-bottom:8px">✅ Checklist Obrigatório do App Final (Para o dia 09/12)</h4>
+                        <ul style="font-size:.85rem;color:#e2e8f0;line-height:1.82;padding-left:18px">
+                            <li>📱 <strong>1. Interface Flet Visual:</strong> Título, campos (<code>TextField</code> / <code>Dropdown</code>) e botões com <code>on_click</code>.</li>
+                            <li>📦 <strong>2. Lista ou Dicionário:</strong> Guardar os itens cadastrados na memória (<code>append</code>).</li>
+                            <li>⚙️ <strong>3. Funções (<code>def</code>):</strong> Pelo menos uma função organizando a ação do botão.</li>
+                            <li>🔀 <strong>4. Condicional / Repetição:</strong> Uso de <code>if/elif/else</code> e/ou laço <code>for/while</code>.</li>
+                            <li>🛡️ <strong>5. Blindagem contra Erros:</strong> Usar <code>try/except ValueError</code> e não deixar salvar campos em branco!</li>
                         </ul>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- SLIDE 4 — TÓPICO 1: POLIMENTO E TESTE CRUZADO (EXPLICAÇÃO 2/2) -->
+        <!-- =========================================================================
+             SLIDE 11 — TAREFA DE CASA / ENTREGA PRÉVIA DO CÓDIGO DO PROJETO
+             ========================================================================= -->
         <section class="slide">
             <div class="slide-header">
-                <span class="step-badge">🤖 Tópico 1 • Co-Piloto IA &amp; Checklist — Explicação (2/2)</span>
-                <h2 class="slide-title">Teste de Usabilidade Cruzado entre Duplas</h2>
-                <p class="slide-subtitle">Antes de apresentar para a banca, outra dupla vai usar o seu aplicativo por 5 minutos!</p>
-            </div>
-            <div class="slide-body">
-                <div class="grid-2" style="gap:18px;align-items:start">
-                    <div class="content-box">
-                        <h4 style="color:#00e5ff;margin-bottom:8px">🕵️ Regra do Teste Silencioso</h4>
-                        <p style="font-size:.86rem;color:#cbd5e1;line-height:1.65">
-                            A Dupla A senta no computador da Dupla B e tenta usar o app <strong>sem que a Dupla B explique onde clicar</strong>!<br><br>
-                            Se o colega ficar em dúvida sobre o que digitar, melhore o <code>label</code> do seu <code>ft.TextField</code> ou o texto do botão!
-                        </p>
-                    </div>
-                    <div class="content-box warn-box">
-                        <h4 style="margin-bottom:8px">🔨 Os 3 Testes que a Dupla Visitante Deve Fazer</h4>
-                        <ol style="font-size:.86rem;color:#cbd5e1;line-height:1.75;padding-left:18px">
-                            <li>Clicar no botão principal com todos os campos em branco.</li>
-                            <li>Digitar letras (ex: <code>"abc"</code>) onde o app pede números.</li>
-                            <li>Cadastrar 3 itens seguidos e verificar se a lista na tela atualiza certinho!</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SLIDE 5 — TÓPICO 1: EXERCÍCIO PRÁTICO DE REVISÃO DO APP (3/3) -->
-        <section class="slide">
-            <div class="slide-header">
-                <span class="step-badge" style="background:rgba(16,185,129,.18);border-color:#10b981;color:#6ee7b7">⚡ Tópico 1 • Exercício Prático (3/3) — Mão na Massa!</span>
-                <h2 class="slide-title">Blindando o Botão Principal do Seu Projeto</h2>
-                <p class="slide-subtitle">Abra o arquivo do projeto da sua dupla e garanta que o clique principal tenha validação completa!</p>
-            </div>
-            <div class="slide-body">
-                <div class="content-box" style="background:rgba(0,0,0,.45);padding:16px">
-                    <div class="prompt-code" style="font-size:.84rem;line-height:1.7">
-<span class="kw">def</span> <span class="fn">acao_principal</span>(e):
-    <span class="cm"># 1. Verifica se o campo de texto está vazio:</span>
-    <span class="kw">if</span> campo_texto.value.<span class="fn">strip</span>() == <span class="str">""</span>:
-        feedback.value = <span class="str">"⚠️ Por favor, preencha o campo antes de confirmar!"</span>
-        feedback.color = <span class="str">"orange"</span>
-        page.<span class="fn">update</span>()
-        <span class="kw">return</span>
-
-    <span class="cm"># 2. Protege conversões numéricas com try / except:</span>
-    <span class="kw">try</span>:
-        <span class="kw">numero</span> = <span class="fn">float</span>(campo_numero.value)
-        feedback.value = <span class="str">"✅ Registro salvo com sucesso!"</span>
-        feedback.color = <span class="str">"green"</span>
-    <span class="kw">except</span> <span class="fn">ValueError</span>:
-        feedback.value = <span class="str">"🚨 Digite apenas números válidos no campo numérico!"</span>
-        feedback.color = <span class="str">"red"</span>
-    page.<span class="fn">update</span>()
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SLIDE 6 — TÓPICO 2: COMO FAZER UM PITCH CAMPEÃO (EXPLICAÇÃO 1/2) -->
-        <section class="slide">
-            <div class="slide-header">
-                <span class="step-badge">🎤 Tópico 2 • O Pitch de 3 Atos — Explicação (1/2)</span>
-                <h2 class="slide-title">Como Apresentar Seu App em 3 a 5 Minutos</h2>
-                <p class="slide-subtitle">Divida o tempo entre os dois integrantes da dupla seguindo os 3 Atos abaixo!</p>
-            </div>
-            <div class="slide-body">
-                <div class="grid-3">
-                    <div class="content-box" style="border-color:rgba(245,158,11,.45)">
-                        <h4 style="color:#fbbf24">1️⃣ Ato 1: O Problema (1 min)</h4>
-                        <p style="font-size:.84rem;color:#cbd5e1;line-height:1.6">
-                            Qual dor real da escola, da casa ou da cidade vocês escolheram resolver? Qual ODS se conecta com essa ideia?
-                        </p>
-                    </div>
-                    <div class="content-box" style="border-color:rgba(0,229,255,.45)">
-                        <h4 style="color:#00e5ff">2️⃣ Ato 2: A Demo ao Vivo (2 min)</h4>
-                        <p style="font-size:.84rem;color:#cbd5e1;line-height:1.6">
-                            Mostrem a janela do Flet aberta! Façam um cadastro real ao vivo e mostrem a proteção contra erro funcionando!
-                        </p>
-                    </div>
-                    <div class="content-box" style="border-color:rgba(16,185,129,.45)">
-                        <h4 style="color:#34d399">3️⃣ Ato 3: O Código (1-2 min)</h4>
-                        <p style="font-size:.84rem;color:#cbd5e1;line-height:1.6">
-                            Abram o VS Code e mostrem onde estão a Lista/Dicionário, as Funções (<code>def</code>) e o <code>try/except</code>!
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SLIDE 7 — TÓPICO 2: AUDITORIA VIVA (EXPLICAÇÃO 2/2) -->
-        <section class="slide">
-            <div class="slide-header">
-                <span class="step-badge">🎤 Tópico 2 • Auditoria Viva — Explicação (2/2)</span>
-                <h2 class="slide-title">Preparando para as Perguntas da Banca</h2>
-                <p class="slide-subtitle">Os dois integrantes da dupla devem saber responder qualquer uma destas 3 perguntas no próprio código:</p>
-            </div>
-            <div class="slide-body">
-                <div style="display:flex;flex-direction:column;gap:10px">
-                    <div class="summary-item" style="padding:14px">
-                        <span class="summary-check">❓</span>
-                        <div class="summary-text"><strong>Pergunta 1: "Onde os dados ficam guardados quando clicamos no botão?"</strong>Aponte para a sua Lista (<code>[]</code>) ou Dicionário (<code>{}</code>) e mostre o <code>.append()</code>!</div>
-                    </div>
-                    <div class="summary-item" style="padding:14px">
-                        <span class="summary-check">❓</span>
-                        <div class="summary-text"><strong>Pergunta 2: "O que acontece se alguém digitar letras ou deixar em branco?"</strong>Aponte para o seu <code>if</code> de validação ou para o bloco <code>try / except ValueError</code>!</div>
-                    </div>
-                    <div class="summary-item" style="padding:14px">
-                        <span class="summary-check">❓</span>
-                        <div class="summary-text"><strong>Pergunta 3: "Qual função atualiza a janela quando o botão é clicado?"</strong>Mostre o <code>def</code> conectado ao <code>on_click</code> e o comando <code>page.update()</code> no final!</div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SLIDE 8 — TÓPICO 2: EXERCÍCIO DE ROTEIRO DO PITCH (3/3) -->
-        <section class="slide">
-            <div class="slide-header">
-                <span class="step-badge" style="background:rgba(16,185,129,.18);border-color:#10b981;color:#6ee7b7">⚡ Tópico 2 • Exercício do Pitch (3/3) — Ensaio da Dupla!</span>
-                <h2 class="slide-title">Escrevendo o Roteiro de 3 Frases no Topo do Código</h2>
-                <p class="slide-subtitle">Coloque um cabeçalho comentado no topo do arquivo <code>.py</code> da dupla definindo quem fala cada parte!</p>
-            </div>
-            <div class="slide-body">
-                <div class="content-box" style="background:rgba(0,0,0,.45);padding:16px">
-                    <div class="prompt-code" style="font-size:.86rem;line-height:1.75">
-<span class="cm"># ==========================================================</span>
-<span class="cm"># PROJETO FINAL: [NOME DO APLICATIVO]</span>
-<span class="cm"># DUPLA: [Integrante 1] e [Integrante 2]</span>
-<span class="cm"># ATO 1 (Problema/ODS - Integrante 1): ...</span>
-<span class="cm"># ATO 2 (Demonstração Flet - Integrante 2): ...</span>
-<span class="cm"># ATO 3 (Explicação do Código - Ambos): ...</span>
-<span class="cm"># ==========================================================</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SLIDE 9 — CAPA / TRAVA ANTI-SPOILER DA TAREFA DE CASA DA AULA 06 -->
-        <section class="slide">
-            <div class="slide-header">
-                <span class="slide-step">🏠 ATIVIDADE PARA CASA • ENTREGA PRÉVIA DO PROJETO</span>
-                <h2 class="slide-title">Tarefa de Casa — Aula 06</h2>
-                <p class="slide-subtitle">Registre o questionário de revisão e cole o código atual do projeto da sua dupla!</p>
+                <span class="slide-step">🏠 REGISTRO DO PROJETO • PREPARAÇÃO PARA A FEIRA (09/12)</span>
+                <h2 class="slide-title">Registro do Progresso — Aula 06</h2>
+                <p class="slide-subtitle">Salve o código inicial do aplicativo que vocês começaram a construir hoje no Classroom!</p>
             </div>
             <div class="slide-body">
                 <div class="hw-gate-card">
-                    <div class="hw-gate-icon">🔒🚀</div>
-                    <span class="tr-badge-cyan">5 QUESTÕES DE REVISÃO + REGISTRO DO CÓDIGO E PITCH</span>
-                    <h3 style="font-size:1.45rem;color:#fff;font-weight:800;">Preparação Oficial para a Feira (09/12)</h3>
-                    <p style="font-size:0.92rem;color:#cbd5e1;max-width:600px;line-height:1.6;">
-                        Clique abaixo para responder às 5 questões sobre Blindagem, Testes e Pitch e salvar o código do seu projeto no Classroom!
+                    <div class="hw-gate-icon">💻🚀</div>
+                    <span class="tr-badge-cyan">5 QUESTÕES RÁPIDAS + BACKUP DO CÓDIGO DO SEU PROJETO FINAL</span>
+                    <h3 style="font-size:1.4rem;color:#fff;font-weight:800;">Salve seu Código na Nuvem para Não Perder!</h3>
+                    <p style="font-size:0.9rem;color:#cbd5e1;max-width:620px;line-height:1.6;">
+                        Antes de desligar o PC do laboratório, clique abaixo para colar e salvar o código Python/Flet do projeto da sua dupla na sua conta da plataforma!
                     </p>
                     <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
                         <button type="button" class="hw-gate-btn" data-open-homework="aula06">
-                            🚀 Abrir Tarefa da Aula 06 Agora
+                            💾 Salvar Código do Projeto (Aula 06)
                         </button>
                         <a href="../../index.html#tarefas" class="control-btn" style="padding:12px 20px;font-size:0.9rem;border-color:rgba(0,229,255,.4);color:#00e5ff;">
-                            📊 Ver Minhas Notas no Classroom
+                            📊 Ver Minhas Entregas no Classroom
                         </a>
                     </div>
                 </div>
@@ -336,7 +560,7 @@
 
     <!-- Bottom Navigation -->
     <footer class="bottom-nav">
-        <div class="slide-counter" id="slideCounter">1 / 9</div>
+        <div class="slide-counter" id="slideCounter">1 / 11</div>
         <div class="nav-buttons">
             <button class="nav-btn" id="prevBtn">← Anterior <span class="key-hint">←</span></button>
             <button class="nav-btn primary" id="nextBtn">Próximo → <span class="key-hint">→</span></button>
@@ -346,5 +570,25 @@
     <script src="classroom-engine.js"></script>
     <script src="beecrowd-arena.js"></script>
     <script src="slides-engine.js"></script>
+    <script>
+        document.querySelectorAll('.copy-inline-btn').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var targetId = btn.getAttribute('data-copy-target');
+                var el = document.getElementById(targetId);
+                if (!el) return;
+                var text = el.innerText || el.textContent || '';
+                navigator.clipboard.writeText(text.trim()).then(function() {
+                    var orig = btn.innerHTML;
+                    btn.classList.add('copied');
+                    btn.innerHTML = '✅ Copiado!';
+                    setTimeout(function() {
+                        btn.classList.remove('copied');
+                        btn.innerHTML = orig;
+                    }, 1800);
+                });
+            });
+        });
+    </script>
 </body>
 </html>

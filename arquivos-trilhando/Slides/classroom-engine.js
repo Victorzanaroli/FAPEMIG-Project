@@ -20,6 +20,20 @@
     const STORAGE_KEY_RECENT_USERS = 'trilhando_classroom_recent_users_v1';
     const STORAGE_KEY_CHALLENGES = 'trilhando_classroom_challenges_v1';
     const STORAGE_KEY_CHATBOT_CFG = 'trilhando_classroom_chatbot_cfg_v1';
+    const STORAGE_KEY_COHORTS_CFG = 'trilhando_classroom_cohorts_cfg_v1';
+
+    // Turma oficial padrão (onde todos os alunos atuais de 2026 já estão automaticamente)
+    const DEFAULT_COHORT_ID = 'turma_2026_1';
+    const DEFAULT_COHORTS_LIST = [
+        {
+            id: 'turma_2026_1',
+            name: 'Turma 2026.1 — Pioneiros (UFCI-MG & FAPEMIG)',
+            shortName: 'Turma 2026.1',
+            year: 2026,
+            isOpenForRegistration: true,
+            createdAt: '2026-09-16T15:00:00.000Z'
+        }
+    ];
 
     // Controle anti-força bruta por usuário (tentativas erradas de senha)
     const LOGIN_ATTEMPTS_MAP = {};
@@ -2005,6 +2019,9 @@
         const copy = Object.assign({}, u);
         if (copy.role !== 'admin') {
             copy.role = 'student';
+            if (!copy.cohortId || typeof copy.cohortId !== 'string') {
+                copy.cohortId = DEFAULT_COHORT_ID;
+            }
             const normKey = normalizeUsernameKey(copy.fullName);
             if (!copy.passwordHash && typeof copy.password === 'string' && copy.password.length > 0) {
                 copy.passwordHash = hashStudentPassword(copy.password, normKey);
@@ -2013,6 +2030,138 @@
         delete copy.password;
         delete copy.sessionToken;
         return copy;
+    }
+
+    // =========================================================================
+    // SISTEMA DE TURMAS (COHORTS) — SEPARA ALUNOS ANTIGOS DE NOVAS TURMAS
+    // =========================================================================
+
+    function getCohortsConfig() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_COHORTS_CFG);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.cohorts) && parsed.cohorts.length > 0) {
+                    return {
+                        cohorts: parsed.cohorts,
+                        activeCohortId: parsed.activeCohortId || DEFAULT_COHORT_ID,
+                        updatedAt: parsed.updatedAt || '1970-01-01T00:00:00.000Z'
+                    };
+                }
+            }
+        } catch (e) {}
+        return {
+            cohorts: DEFAULT_COHORTS_LIST.slice(),
+            activeCohortId: DEFAULT_COHORT_ID,
+            updatedAt: '1970-01-01T00:00:00.000Z'
+        };
+    }
+
+    function saveCohortsConfig(newCfg, fromRemote) {
+        const current = getCohortsConfig();
+        const cohortsList = (newCfg && Array.isArray(newCfg.cohorts) && newCfg.cohorts.length > 0)
+            ? newCfg.cohorts
+            : current.cohorts;
+        // Garante que a Turma 2026.1 sempre exista na lista
+        if (!cohortsList.some(c => c && c.id === DEFAULT_COHORT_ID)) {
+            cohortsList.unshift(Object.assign({}, DEFAULT_COHORTS_LIST[0]));
+        }
+        const activeId = (newCfg && newCfg.activeCohortId) ? newCfg.activeCohortId : current.activeCohortId;
+        const updated = {
+            cohorts: cohortsList,
+            activeCohortId: activeId,
+            updatedAt: (fromRemote && newCfg && newCfg.updatedAt) ? newCfg.updatedAt : new Date().toISOString()
+        };
+        localStorage.setItem(STORAGE_KEY_COHORTS_CFG, JSON.stringify(updated));
+        if (!fromRemote) {
+            pushStateDirectToCloudAsync();
+            window.dispatchEvent(new CustomEvent('trilhando:cohortschange', { detail: updated }));
+            window.dispatchEvent(new CustomEvent('trilhando:datasync'));
+        }
+        return updated;
+    }
+
+    function getCohorts() {
+        return getCohortsConfig().cohorts;
+    }
+
+    function getActiveCohortId() {
+        return getCohortsConfig().activeCohortId || DEFAULT_COHORT_ID;
+    }
+
+    function setActiveCohortId(cohortId) {
+        const cfg = getCohortsConfig();
+        const targetId = cohortId || DEFAULT_COHORT_ID;
+        return saveCohortsConfig({
+            cohorts: cfg.cohorts,
+            activeCohortId: targetId
+        }, false);
+    }
+
+    function getCohortById(cohortId) {
+        const id = cohortId || DEFAULT_COHORT_ID;
+        const list = getCohorts();
+        return list.find(c => c.id === id) || list[0] || DEFAULT_COHORTS_LIST[0];
+    }
+
+    function createCohortByAdmin(name, shortName) {
+        const cleanName = String(name || '').trim();
+        if (!cleanName || cleanName.length < 3) {
+            return { ok: false, error: 'Informe um nome válido para a nova turma (ex: Turma 2027.1 — Python Kids).' };
+        }
+        const cleanShort = String(shortName || cleanName.split('—')[0] || cleanName).trim().slice(0, 24);
+        const slug = 'turma_' + normalizeUsernameKey(cleanShort || cleanName).slice(0, 18) + '_' + Date.now().toString(36).slice(-4);
+        const cfg = getCohortsConfig();
+        const newCohort = {
+            id: slug,
+            name: cleanName,
+            shortName: cleanShort,
+            year: new Date().getFullYear(),
+            isOpenForRegistration: true,
+            createdAt: new Date().toISOString()
+        };
+        cfg.cohorts.push(newCohort);
+        saveCohortsConfig({
+            cohorts: cfg.cohorts,
+            activeCohortId: newCohort.id
+        }, false);
+        return { ok: true, cohort: newCohort };
+    }
+
+    function deleteCohortByAdmin(cohortId) {
+        if (!cohortId || cohortId === DEFAULT_COHORT_ID) {
+            return { ok: false, error: 'A Turma 2026.1 original não pode ser excluída.' };
+        }
+        const cfg = getCohortsConfig();
+        const nextList = cfg.cohorts.filter(c => c && c.id !== cohortId);
+        // Move alunos que estavam nessa turma para a turma padrão para não perderem acesso
+        const users = getUsers();
+        let moved = false;
+        users.forEach(u => {
+            if (u.role === 'student' && u.cohortId === cohortId) {
+                u.cohortId = DEFAULT_COHORT_ID;
+                u.updatedAt = new Date().toISOString();
+                moved = true;
+            }
+        });
+        if (moved) persistStudentsToLocal(users);
+        const nextActive = cfg.activeCohortId === cohortId ? DEFAULT_COHORT_ID : cfg.activeCohortId;
+        saveCohortsConfig({
+            cohorts: nextList,
+            activeCohortId: nextActive
+        }, false);
+        return { ok: true };
+    }
+
+    function setStudentCohortByAdmin(userId, cohortId) {
+        const users = getUsers();
+        const idx = users.findIndex(u => u.id === userId && u.role === 'student');
+        if (idx < 0) return { ok: false, error: 'Aluno não encontrado.' };
+        users[idx].cohortId = cohortId || DEFAULT_COHORT_ID;
+        users[idx].updatedAt = new Date().toISOString();
+        saveUsers(users);
+        window.dispatchEvent(new CustomEvent('trilhando:datasync'));
+        return { ok: true, user: users[idx] };
     }
 
     function isVerifiedAdminSession(u) {
@@ -2352,12 +2501,14 @@
         return att;
     }
 
-    function markAllAttendance(lessonKey, isPresent) {
+    function markAllAttendance(lessonKey, isPresent, cohortFilter) {
         const att = getAttendance();
         const users = getUsers();
         const now = new Date().toISOString();
         users.forEach(u => {
             if (u.role === 'student') {
+                const uCohort = u.cohortId || DEFAULT_COHORT_ID;
+                if (cohortFilter && cohortFilter !== 'all' && uCohort !== cohortFilter) return;
                 if (!att[u.id]) att[u.id] = {};
                 if (isPresent === null || typeof isPresent === 'undefined') {
                     delete att[u.id][lessonKey];
@@ -2414,9 +2565,10 @@
     }
 
     // Cadastro rápido de aluno pelo ADM (armazena apenas hash SHA-256)
-    function registerStudentByAdmin(fullName, password) {
+    function registerStudentByAdmin(fullName, password, cohortId) {
         const cleanName = String(fullName || '').trim().replace(/\s+/g, ' ');
         const cleanPass = String(password || '1234').trim() || '1234';
+        const targetCohortId = cohortId || getActiveCohortId() || DEFAULT_COHORT_ID;
 
         if (!cleanName || cleanName.length < 3) {
             return { ok: false, error: 'Digite o Nome Completo do aluno (pelo menos 3 letras).' };
@@ -2432,6 +2584,7 @@
             fullName: cleanName,
             passwordHash: hashStudentPassword(cleanPass, normKey),
             role: 'student',
+            cohortId: targetCohortId,
             attendance: {},
             challengesProgress: {},
             createdAt: now,
@@ -2672,6 +2825,13 @@
                 chatbotConfig: chatCfg,
                 updatedAt: chatCfg.updatedAt || new Date().toISOString()
             });
+            const cohortsCfg = getCohortsConfig();
+            usersPayload.push({
+                id: '__classroom_cohorts_cfg__',
+                role: 'system_cohorts_config',
+                cohortsConfig: cohortsCfg,
+                updatedAt: cohortsCfg.updatedAt || new Date().toISOString()
+            });
             const payload = {
                 id: 'main_state',
                 users_json: usersPayload,
@@ -2802,6 +2962,14 @@
                     saveChatbotConfig(rem.chatbotConfig, true);
                 }
             }
+            if (rem && rem.id === '__classroom_cohorts_cfg__' && rem.cohortsConfig) {
+                const localCohortsCfg = getCohortsConfig();
+                const locCTs = localCohortsCfg.updatedAt || '';
+                const remCTs = rem.cohortsConfig.updatedAt || rem.updatedAt || '';
+                if (remCTs && remCTs !== '1970-01-01T00:00:00.000Z' && (!locCTs || remCTs >= locCTs)) {
+                    saveCohortsConfig(rem.cohortsConfig, true);
+                }
+            }
         });
         const deletedIds = new Set(currentDeleted);
         const map = new Map();
@@ -2891,10 +3059,11 @@
     // AUTHENTICATION API (COM HASHING SHA-256 E PROTEÇÃO DE SESSÃO)
     // =========================================================================
 
-    function loginOrRegister({ fullName, password, confirmPassword, mode }) {
+    function loginOrRegister({ fullName, password, confirmPassword, mode, cohortId }) {
         const cleanName = String(fullName || '').trim().replace(/\s+/g, ' ');
         const cleanPass = String(password || '').trim();
         const cleanConfirm = typeof confirmPassword !== 'undefined' ? String(confirmPassword || '').trim() : null;
+        const targetCohortId = cohortId || getActiveCohortId() || DEFAULT_COHORT_ID;
         const norm = normalizeName(cleanName);
         const normKey = normalizeUsernameKey(cleanName);
 
@@ -3031,6 +3200,7 @@
             fullName: cleanName,
             passwordHash: hashStudentPassword(cleanPass, normKey),
             role: 'student',
+            cohortId: targetCohortId,
             attendance: {},
             challengesProgress: {},
             createdAt: now,
@@ -4205,6 +4375,16 @@
         saveStudentChallengeProgress,
         getChatbotConfig,
         saveChatbotConfig,
+        DEFAULT_COHORT_ID,
+        getCohortsConfig,
+        saveCohortsConfig,
+        getCohorts,
+        getActiveCohortId,
+        setActiveCohortId,
+        getCohortById,
+        createCohortByAdmin,
+        deleteCohortByAdmin,
+        setStudentCohortByAdmin,
         getCurrentUser,
         setCurrentUser,
         loginOrRegister,
