@@ -21,10 +21,10 @@ function criarFormularioPosTesteT1() {
 
   form.setDescription(
     'Parabéns por chegar à reta final do projeto Trilhando o Caminho do Código (UFCI-MG & FAPEMIG)!\n\n' +
-    'Este questionário final (Pós-Teste T1) nos ajuda a medir o quanto você evoluiu desde o primeiro dia de aula e a avaliar as ferramentas que utilizamos (Plataforma Trilhando Classroom, Arena de Desafios Python e Chatbot Tutor Gemini).\n\n' +
+    'Este questionário final (Pós-Teste T1) nos ajuda a medir o quanto você evoluiu nas aulas de Python e a avaliar as ferramentas que utilizamos (Plataforma Trilhando Classroom, Arena de Desafios Python e Chatbot Tutor Gemini).\n\n' +
     '⚠️ Instruções importantes:\n' +
     '• Responda individualmente e sem consultar colegas ou abas externas.\n' +
-    '• Leia cada desafio com calma. Boa sorte!'
+    '• Leia cada código com calma. Boa sorte!'
   );
 
   form.setConfirmationMessage(
@@ -91,7 +91,7 @@ function criarFormularioPosTesteT1() {
     .setTitle('Quais ambientes e ferramentas você utilizou durante as aulas e tarefas de casa?')
     .setHelpText('Pode marcar mais de uma opção')
     .setChoiceValues([
-      'Computador do laboratório (VS Code / Navegador)',
+      'Computador do laboratório (VS Code / Antigravity / Navegador)',
       'Plataforma Web Trilhando Classroom (Slides interativos, Quizzes e Tarefas)',
       'Arena de Desafios Python (Juiz automático e Ranking de XP no site)',
       'Chatbot Tutor Gemini integrado à plataforma / Gemini Web',
@@ -110,213 +110,10 @@ function criarFormularioPosTesteT1() {
     .setRequired(true);
 
   // ==========================================================================
-  // SEÇÃO 3 — DESAFIOS DE LÓGICA, PENSAMENTO COMPUTACIONAL E PYTHON (ESPELHADO COM O T0)
+  // SEÇÃO 3 — AUTOEFICÁCIA COM TECNOLOGIA E PROGRAMAÇÃO (CPSES — IDÊNTICA AO T0)
   // ==========================================================================
   form.addPageBreakItem()
-    .setTitle('SEÇÃO 3 — DESAFIOS DE LÓGICA E RACIOCÍNIO (PÓS-TESTE)')
-    .setHelpText('Leia cada desafio com calma e escolha a resposta correta. Estas 10 questões avaliam sua evolução nas mesmas habilidades lógicas do primeiro dia!');
-
-  // Q1 (Pareada com Q1 do T0: Reconhecimento de Padrões e Sequências - ciclo de 3 fases, 13 transições)
-  // Estado inicial: Verde. Transição 1: Verde->Amarelo; T2: Amarelo->Azul; T3: Azul->Verde (ciclo de 3).
-  // 13 = 4*3 + 1 -> igual à Transição 1 -> Escudo Amarelo (2ª opção).
-  form.addMultipleChoiceItem()
-    .setTitle('01. Reconhecimento de Padrões e Sequências')
-    .setHelpText(
-      'Um painel de LED de um jogo em Python alterna suas cores seguindo este ciclo:\n\n' +
-      '• Fase 1: Raio Verde → Escudo Amarelo\n' +
-      '• Fase 2: Escudo Amarelo → Estrela Azul\n' +
-      '• Fase 3: Estrela Azul → Raio Verde\n' +
-      '• Fase 4: repete a Fase 1\n\n' +
-      'Iniciando na Fase 1 (com o Raio Verde aceso antes da 1ª transição), após 13 transições completas, qual símbolo estará ativo no painel?'
-    )
-    .setChoiceValues([
-      'Raio Verde',
-      'Escudo Amarelo',
-      'Estrela Azul',
-      'Nenhum símbolo'
-    ])
-    .setRequired(true);
-
-  // Q2 (Pareada com Q2 do T0: Decomposição de Problemas e Isolamento de Falha)
-  // Gabarito: 2ª opção (Converter ou validar a entrada da etapa 2 com int() e try/except).
-  form.addMultipleChoiceItem()
-    .setTitle('02. Decomposição de Problemas')
-    .setHelpText(
-      'Para registrar uma doação no aplicativo da Feira de Soluções, o programa executa 4 etapas independentes:\n\n' +
-      '1) Verificar se o nome do doador não está vazio.\n' +
-      '2) Converter a quantidade digitada para número inteiro (int) e validar se é maior que zero.\n' +
-      '3) Salvar os dados em um dicionário dentro da lista de registros.\n' +
-      '4) Exibir uma mensagem de confirmação na tela do aplicativo.\n\n' +
-      'O programa apresenta um erro (ValueError) exatamente na etapa 2 quando o usuário digita a palavra "dez" em vez do número 10. Qual ação corrige essa falha sem prejudicar as demais etapas?'
-    )
-    .setChoiceValues([
-      'Apagar a lista de dicionários criada na etapa 3.',
-      'Tratar a entrada da etapa 2 com try/except (ou solicitar apenas dígitos numéricos como "10").',
-      'Desativar a verificação de nome vazio na etapa 1.',
-      'Remover a mensagem de confirmação da etapa 4.'
-    ])
-    .setRequired(true);
-
-  // Q3 (Pareada com Q3 do T0: Rastreamento de Fluxo e Variáveis - algoritmo de swap numérico)
-  // A=10, B=4 -> A=14 -> B=14-4=10 -> A=14-10=4. Final: A=4 e B=10 (3ª opção).
-  form.addMultipleChoiceItem()
-    .setTitle('03. Rastreamento de Fluxo e Variáveis')
-    .setHelpText(
-      'Considere o seguinte trecho de código executado linha por linha na ordem:\n\n' +
-      '1) A = 10\n' +
-      '2) B = 4\n' +
-      '3) A = A + B\n' +
-      '4) B = A - B\n' +
-      '5) A = A - B\n\n' +
-      'Ao final da execução da linha 5, quais serão os valores guardados nas variáveis A e B, respectivamente?'
-    )
-    .setChoiceValues([
-      'A = 10 e B = 4',
-      'A = 14 e B = 10',
-      'A = 4 e B = 10',
-      'A = 14 e B = 4'
-    ])
-    .setRequired(true);
-
-  // Q4 (Pareada com Q4 do T0: Algoritmos e Laços de Repetição Simples - malha cartesiana 4 repetições de 90°)
-  // Gabarito: Na posição (0,0), voltado para o Leste (3ª opção).
-  form.addMultipleChoiceItem()
-    .setTitle('04. Algoritmos e Laços de Repetição Simples')
-    .setHelpText(
-      'Um drone de entregas parte da base na coordenada (0,0), apontando para o Leste, e executa o seguinte laço de repetição:\n\n' +
-      'REPITA 4 vezes (for passo in range(4)):\n' +
-      '• Avance 3 metros para frente\n' +
-      '• Gire 90° para a esquerda (sentido anti-horário)\n\n' +
-      'Em qual posição e direção o drone estará ao terminar as 4 repetições?'
-    )
-    .setChoiceValues([
-      'Na posição (12,0), apontando para o Leste.',
-      'Na posição (3,3), apontando para o Norte.',
-      'Na posição (0,0), apontando para o Leste.',
-      'Na posição (0,12), apontando para o Oeste.'
-    ])
-    .setRequired(true);
-
-  // Q5 (Pareada com Q5 do T0: Laços Aninhados e Contadores)
-  // 4 fases * 2 missões * 3 moedas = 24 moedas (3ª opção).
-  form.addMultipleChoiceItem()
-    .setTitle('05. Laços Aninhados e Contadores')
-    .setHelpText(
-      'Analise a seguinte rotina de pontuação de um jogo em Python:\n\n' +
-      'Moedas = 0\n' +
-      'PARA cada fase de 1 a 4:\n' +
-      '• PARA cada missão de 1 a 2:\n' +
-      '   ◦ Moedas = Moedas + 3\n\n' +
-      'Qual será o valor final da variável Moedas ao término dos laços?'
-    )
-    .setChoiceValues([
-      '12 moedas',
-      '18 moedas',
-      '24 moedas',
-      '32 moedas'
-    ])
-    .setRequired(true);
-
-  // Q6 (Pareada com Q6 do T0: Estruturas Condicionais Simples com OU)
-  // SE cargo == "Professor" OU cracha_autorizado == Verdadeiro -> Liberar; SENÃO -> Aguardar.
-  // Aluno (não é professor) com crachá Falso -> Aguardar na Recepção (2ª opção).
-  form.addMultipleChoiceItem()
-    .setTitle('06. Estruturas Condicionais Simples')
-    .setHelpText(
-      'A catraca inteligente de um laboratório segue esta regra condicional:\n\n' +
-      'SE perfil == "Monitor" OU reserva_ativa == Verdadeiro:\n' +
-      '• Liberar Entrada Direta\n' +
-      'SENÃO:\n' +
-      '• Solicitar Cadastro na Recepção\n\n' +
-      'Um visitante chega ao laboratório com perfil = "Visitante" e reserva_ativa = Falso. Qual será a decisão do sistema?'
-    )
-    .setChoiceValues([
-      'Liberar Entrada Direta, pois todo visitante tem prioridade.',
-      'Solicitar Cadastro na Recepção, pois não é Monitor e não possui reserva ativa.',
-      'Travar o sistema por erro de leitura das variáveis.',
-      'Liberar Entrada Direta, pois pelo menos uma das variáveis foi preenchida.'
-    ])
-    .setRequired(true);
-
-  // Q7 (Pareada com Q7 do T0: Condicionais Compostas e Operadores Booleanos E / NÃO)
-  // (Bateria > 20%) E (Sinal_GPS == Forte) E NÃO (Modo_Economia)
-  // Leituras: Bateria = 65% | Sinal_GPS = Forte | Modo_Economia = Sim.
-  // Como Modo_Economia é Sim, "NÃO (Modo_Economia)" é Falso -> Não ativa (2ª opção).
-  form.addMultipleChoiceItem()
-    .setTitle('07. Condicionais Compostas e Operadores Booleanos')
-    .setHelpText(
-      'Um aplicativo mobile só inicia a sincronização automática em nuvem quando TODAS as condições abaixo são verdadeiras:\n\n' +
-      '(Bateria > 20%) E (Conexao_WiFi == Ativa) E NÃO (Modo_Economia)\n\n' +
-      'Estado atual do celular: Bateria = 75% | Conexao_WiFi = Ativa | Modo_Economia = Ativado (Sim).\n\n' +
-      'O aplicativo iniciará a sincronização?'
-    )
-    .setChoiceValues([
-      'Sim, pois a bateria está alta (75%) e o Wi-Fi está ativo.',
-      'Não, pois a condição "NÃO (Modo_Economia)" é falsa quando o modo economia está ativado.',
-      'Sim, pois duas das três condições foram atendidas com sucesso.',
-      'Não, pois a bateria precisaria estar em 100%.'
-    ])
-    .setRequired(true);
-
-  // Q8 (Pareada com Q8 do T0: Árvores de Decisão e Estruturas Aninhadas if / elif / else)
-  // XP >= 100 -> "Ouro"; SENÃO SE XP >= 50 -> "Prata"; SENÃO -> "Bronze".
-  // Valores: 120, 50 e 30 -> Ouro, Prata, Bronze (1ª opção).
-  form.addMultipleChoiceItem()
-    .setTitle('08. Árvores de Decisão e Estruturas Encadeadas (if / elif / else)')
-    .setHelpText(
-      'O algoritmo do Ranking da plataforma classifica a patente dos estudantes conforme o XP acumulado:\n\n' +
-      'SE XP ≥ 100: "Patente Ouro"\n' +
-      'SENÃO SE XP ≥ 50: "Patente Prata"\n' +
-      'SENÃO: "Patente Bronze"\n\n' +
-      'Três estudantes possuem 120 XP, 50 XP e 35 XP, respectivamente. Quais serão as patentes exibidas para eles, na mesma ordem?'
-    )
-    .setChoiceValues([
-      'Patente Ouro, Patente Prata, Patente Bronze',
-      'Patente Ouro, Patente Ouro, Patente Prata',
-      'Patente Ouro, Patente Prata, Patente Prata',
-      'Patente Prata, Patente Prata, Patente Bronze'
-    ])
-    .setRequired(true);
-
-  // Q9 (Pareada com Q9 do T0: Modularidade e Encapsulamento com def)
-  // Gabarito: 2ª opção (Chamar a função Criar_Card_Produto 6 vezes passando os dados).
-  form.addMultipleChoiceItem()
-    .setTitle('09. Modularidade e Reuso de Funções (def)')
-    .setHelpText(
-      'Em um aplicativo Flet, a função Criar_Card(titulo, icone) monta um cartão visual estilizado na tela.\n\n' +
-      'Para exibir uma tela de menu com 6 cartões de mesmo estilo visual, qual abordagem aplica corretamente o conceito de modularização?'
-    )
-    .setChoiceValues([
-      'Reescrever todas as 15 linhas de código visual manualmente 6 vezes seguidas dentro do programa principal.',
-      'Chamar (invocar) a função Criar_Card 6 vezes (ou dentro de um laço for), passando apenas o título e o ícone de cada cartão.',
-      'Criar seis funções diferentes chamadas Criar_Card1, Criar_Card2 até Criar_Card6 com o mesmo código copiado.',
-      'Exibir apenas 1 cartão na tela e apagar os outros 5 do aplicativo.'
-    ])
-    .setRequired(true);
-
-  // Q10 (Pareada com Q10 do T0: Parametrização e Funções com retorno matemático)
-  // Calcular_XP(Desafios, Tarefas) = (Desafios * 3) + (Tarefas * 5)
-  // Para Desafios = 10 e Tarefas = 4 -> (10*3) + (4*5) = 30 + 20 = 50 (3ª opção, igual à estrutura do T0!).
-  form.addMultipleChoiceItem()
-    .setTitle('10. Parametrização e Retorno de Funções (def / return)')
-    .setHelpText(
-      'Considere a função Python definida pela regra:\n\n' +
-      'Calcular_Pontuacao(Desafios, Tarefas) = (Desafios × 3) + (Tarefas × 5)\n\n' +
-      'Qual será o valor retornado ao chamarmos Calcular_Pontuacao(10, 4)?'
-    )
-    .setChoiceValues([
-      '38',
-      '42',
-      '50',
-      '70'
-    ])
-    .setRequired(true);
-
-  // ==========================================================================
-  // SEÇÃO 4 — AUTOEFICÁCIA COM TECNOLOGIA E PROGRAMAÇÃO (CPSES — IDÊNTICA AO T0)
-  // ==========================================================================
-  form.addPageBreakItem()
-    .setTitle('SEÇÃO 4 — AUTOEFICÁCIA COM TECNOLOGIA (PÓS-TESTE)')
+    .setTitle('SEÇÃO 3 — AUTOEFICÁCIA COM TECNOLOGIA (PÓS-TESTE)')
     .setHelpText('Indique o quanto você concorda ou discorda de cada afirmação HOJE, após ter participado das aulas.');
 
   var gridCpses = form.addGridItem();
@@ -339,10 +136,10 @@ function criarFormularioPosTesteT1() {
     .setRequired(true);
 
   // ==========================================================================
-  // SEÇÃO 5 — LETRAMENTO EM INTELIGÊNCIA ARTIFICIAL & ENGENHARIA DE PROMPT
+  // SEÇÃO 4 — LETRAMENTO EM INTELIGÊNCIA ARTIFICIAL & ENGENHARIA DE PROMPT
   // ==========================================================================
   form.addPageBreakItem()
-    .setTitle('SEÇÃO 5 — LETRAMENTO EM INTELIGÊNCIA ARTIFICIAL E ENGENHARIA DE PROMPT')
+    .setTitle('SEÇÃO 4 — LETRAMENTO EM INTELIGÊNCIA ARTIFICIAL E ENGENHARIA DE PROMPT')
     .setHelpText('Queremos saber sua visão atual sobre como funcionam e como devemos usar as ferramentas de IA.');
 
   // Item 1 (Idêntico ao T0 para medir evolução direta de acerto conceitual!)
@@ -390,7 +187,220 @@ function criarFormularioPosTesteT1() {
     .setRequired(true);
 
   // ==========================================================================
-  // SEÇÃO 6 — AVALIAÇÃO DA PLATAFORMA DIGITAL (TRILHANDO CLASSROOM) E CHATBOT TUTOR IA
+  // SEÇÃO 5 (PENÚLTIMA) — DESAFIOS PRÁTICOS DE CÓDIGO PYTHON (10 QUESTÕES DAS AULAS)
+  // ==========================================================================
+  form.addPageBreakItem()
+    .setTitle('SEÇÃO 5 — DESAFIOS PRÁTICOS DE PYTHON (O QUE VIMOS NAS AULAS!)')
+    .setHelpText('Analise os trechos de código Python abaixo e descubra qual é a saída na tela, o que o código faz ou como corrigir o erro!');
+
+  // Q1 — Variáveis, atualização de valor e f-string (Aula 01 / Aula 02)
+  // Gabarito: 3ª opção ("Total: 30")
+  form.addMultipleChoiceItem()
+    .setTitle('01. Variáveis e f-string: Qual é a saída do código?')
+    .setHelpText(
+      'Analise o código Python abaixo:\n\n' +
+      'pontos = 10\n' +
+      'bonus = 5\n' +
+      'pontos = pontos + bonus\n' +
+      'print(f"Total: {pontos * 2}")\n\n' +
+      'O que será mostrado na tela ao executar esse programa?'
+    )
+    .setChoiceValues([
+      'Total: {pontos * 2}',
+      'Total: 15',
+      'Total: 30',
+      'Total: 20'
+    ])
+    .setRequired(true);
+
+  // Q2 — Encontre o Erro: input() e conversão int() (Aula 02)
+  // Gabarito: 2ª opção
+  form.addMultipleChoiceItem()
+    .setTitle('02. Encontre o Erro: input() e Tipos de Dados')
+    .setHelpText(
+      'Um aluno escreveu o código abaixo para somar 5 à idade digitada, mas o Python acusou um erro (TypeError) quando ele digitou 14:\n\n' +
+      'idade = input("Digite sua idade: ")\n' +
+      'nova_idade = idade + 5\n' +
+      'print(nova_idade)\n\n' +
+      'Por que esse erro aconteceu e como corrigi-lo?'
+    )
+    .setChoiceValues([
+      'Porque faltou colocar aspas no número 5 na segunda linha.',
+      'Porque o input() sempre lê o valor como texto (str); é preciso converter com int(input("Digite sua idade: ")) para poder somar.',
+      'Porque o comando print() não aceita mostrar variáveis numéricas.',
+      'Porque em Python não é permitido usar o sinal + para somar números.'
+    ])
+    .setRequired(true);
+
+  // Q3 — Saída de código: Condicionais if / elif / else (Aula 02)
+  // Gabarito: 2ª opção ("Recuperação")
+  form.addMultipleChoiceItem()
+    .setTitle('03. Tomada de Decisão (if / elif / else): Qual é a saída?')
+    .setHelpText(
+      'Observe o código abaixo:\n\n' +
+      'nota = 65\n\n' +
+      'if nota >= 70:\n' +
+      '    print("Aprovado")\n' +
+      'elif nota >= 40:\n' +
+      '    print("Recuperação")\n' +
+      'else:\n' +
+      '    print("Reprovado")\n\n' +
+      'Qual palavra será exibida no terminal quando esse código rodar?'
+    )
+    .setChoiceValues([
+      'Aprovado',
+      'Recuperação',
+      'Reprovado',
+      'Aprovado e Recuperação ao mesmo tempo'
+    ])
+    .setRequired(true);
+
+  // Q4 — Operadores Lógicos (and) no Python (Aula 02)
+  // Gabarito: 2ª opção ("Baú Trancado!")
+  form.addMultipleChoiceItem()
+    .setTitle('04. Operadores Lógicos em Python (and / True / False)')
+    .setHelpText(
+      'Veja o código que verifica se um jogador pode abrir um baú especial no jogo:\n\n' +
+      'nivel = 12\n' +
+      'tem_chave = False\n\n' +
+      'if nivel >= 10 and tem_chave == True:\n' +
+      '    print("Baú Aberto!")\n' +
+      'else:\n' +
+      '    print("Baú Trancado!")\n\n' +
+      'Qual será a saída desse código e por quê?'
+    )
+    .setChoiceValues([
+      'Baú Aberto!, porque o nível 12 já é maior que 10.',
+      'Baú Trancado!, porque o operador "and" exige que as DUAS condições sejam verdadeiras, mas tem_chave é False.',
+      'Erro de sintaxe, pois não existem as palavras True e False em Python.',
+      'Nada será exibido na tela.'
+    ])
+    .setRequired(true);
+
+  // Q5 — O que este código faz? Tratamento de erros com try / except (Aula 03)
+  // Gabarito: 3ª opção
+  form.addMultipleChoiceItem()
+    .setTitle('05. O que acontece neste código com try / except?')
+    .setHelpText(
+      'Observe a proteção usada neste trecho de código:\n\n' +
+      'try:\n' +
+      '    quantidade = int(input("Quantos itens deseja? "))\n' +
+      '    print(f"Pedido de {quantidade} itens confirmado!")\n' +
+      'except ValueError:\n' +
+      '    print("Ops! Digite apenas números inteiros!")\n\n' +
+      'O que acontece se o usuário digitar a palavra "três" (com letras) em vez do número 3?'
+    )
+    .setChoiceValues([
+      'O programa trava com erro vermelho e fecha imediatamente.',
+      'O Python traduz automaticamente a palavra "três" para o número 3 e confirma o pedido.',
+      'O bloco except ValueError impede o programa de travar e mostra: "Ops! Digite apenas números inteiros!".',
+      'O programa ignora tudo e mostra "Pedido de 0 itens confirmado!".'
+    ])
+    .setRequired(true);
+
+  // Q6 — Laço de repetição for com range() (Aula 03)
+  // range(1, 4) -> 1, 2, 3 (3 repetições * 2 = 6). Gabarito: 2ª opção ("6")
+  form.addMultipleChoiceItem()
+    .setTitle('06. Laços de Repetição (for e range): Qual é a saída?')
+    .setHelpText(
+      'Analise o código de contagem de moedas abaixo:\n\n' +
+      'moedas = 0\n' +
+      'for fase in range(1, 4):\n' +
+      '    moedas = moedas + 2\n' +
+      'print(moedas)\n\n' +
+      'Lembrando que range(1, 4) percorre os números 1, 2 e 3 (3 repetições), qual número será impresso no final?'
+    )
+    .setChoiceValues([
+      '4',
+      '6',
+      '8',
+      '10'
+    ])
+    .setRequired(true);
+
+  // Q7 — Listas em Python: append(), índice [0] e len() (Aula 03)
+  // Gabarito: 3ª opção ("Poção 3")
+  form.addMultipleChoiceItem()
+    .setTitle('07. Listas em Python: append(), Índice [0] e len()')
+    .setHelpText(
+      'Veja as operações feitas na lista "mochila" abaixo:\n\n' +
+      'mochila = ["Poção", "Escudo"]\n' +
+      'mochila.append("Espada")\n' +
+      'print(mochila[0], len(mochila))\n\n' +
+      'Qual será a saída exibida pelo print()?'
+    )
+    .setChoiceValues([
+      'Espada 3',
+      'Poção 2',
+      'Poção 3',
+      'Escudo 3'
+    ])
+    .setRequired(true);
+
+  // Q8 — Dicionários em Python: chave e valor (Aula 04)
+  // Gabarito: 2ª opção ("Luna está no nível 6")
+  form.addMultipleChoiceItem()
+    .setTitle('08. Dicionários em Python ({chave: valor}): Qual é a saída?')
+    .setHelpText(
+      'Analise o código que manipula um dicionário de personagem:\n\n' +
+      'heroi = {\n' +
+      '    "nome": "Luna",\n' +
+      '    "nivel": 5\n' +
+      '}\n' +
+      'heroi["nivel"] = 6\n' +
+      'print(f"{heroi[\'nome\']} está no nível {heroi[\'nivel\']}")\n\n' +
+      'O que será mostrado na tela ao rodar esse código?'
+    )
+    .setChoiceValues([
+      'Luna está no nível 5',
+      'Luna está no nível 6',
+      'nome está no nível nivel',
+      'Vai dar erro, pois dicionários não permitem alterar valores.'
+    ])
+    .setRequired(true);
+
+  // Q9 — Funções com def, parâmetros e return (Aula 04)
+  // (3 * 10) + (2 * 20) = 30 + 40 = 70. Gabarito: 3ª opção ("70")
+  form.addMultipleChoiceItem()
+    .setTitle('09. Funções em Python (def e return): Qual valor será impresso?')
+    .setHelpText(
+      'Observe a função definida abaixo e a chamada feita na última linha:\n\n' +
+      'def calcular_xp(desafios, tarefas):\n' +
+      '    total = (desafios * 10) + (tarefas * 20)\n' +
+      '    return total\n\n' +
+      'resultado = calcular_xp(3, 2)\n' +
+      'print(resultado)\n\n' +
+      'Qual número será exibido no terminal?'
+    )
+    .setChoiceValues([
+      '30',
+      '50',
+      '70',
+      '150'
+    ])
+    .setRequired(true);
+
+  // Q10 — Encontre o Erro no Flet: atualização de tela no clique do botão (Aula 05)
+  // Gabarito: 2ª opção ("page.update()")
+  form.addMultipleChoiceItem()
+    .setTitle('10. Encontre o que falta no Aplicativo Visual com Flet')
+    .setHelpText(
+      'Um aluno criou uma função para ser executada quando o usuário clica no botão (on_click) de um aplicativo Flet, mas o texto na janela NÃO muda visualmente após o clique:\n\n' +
+      'def salvar_click(e):\n' +
+      '    aviso.value = "Cadastro realizado com sucesso!"\n' +
+      '    # O texto na tela não atualizou! Que comando faltou colocar aqui?\n\n' +
+      'Qual comando obrigatório do Flet faltou chamar no final dessa função para atualizar a janela?'
+    )
+    .setChoiceValues([
+      'input()',
+      'page.update()',
+      'import flet',
+      'print.screen()'
+    ])
+    .setRequired(true);
+
+  // ==========================================================================
+  // SEÇÃO 6 (ÚLTIMA) — AVALIAÇÃO DA PLATAFORMA DIGITAL E DO CHATBOT TUTOR IA
   // ==========================================================================
   form.addPageBreakItem()
     .setTitle('SEÇÃO 6 — AVALIAÇÃO DA PLATAFORMA DIGITAL E DO CHATBOT TUTOR DE IA')
