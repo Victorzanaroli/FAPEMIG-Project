@@ -21,6 +21,9 @@
     const STORAGE_KEY_CHALLENGES = 'trilhando_classroom_challenges_v1';
     const STORAGE_KEY_CHATBOT_CFG = 'trilhando_classroom_chatbot_cfg_v1';
     const STORAGE_KEY_COHORTS_CFG = 'trilhando_classroom_cohorts_cfg_v1';
+    const STORAGE_KEY_PROJECTS = 'trilhando_final_projects_v1';
+    const STORAGE_KEY_DELETED_PROJECTS = 'trilhando_deleted_projects_v1';
+    const STORAGE_KEY_ACTIVE_PROJECT_SESSION = 'trilhando_active_project_session_v1';
 
     // Turma oficial padrão (onde todos os alunos atuais de 2026 já estão automaticamente)
     const DEFAULT_COHORT_ID = 'turma_2026_1';
@@ -826,125 +829,6 @@
                     ]
                 }
             ]
-        },
-
-        aula07: {
-            id: 'quiz_aula07',
-            lessonNumber: 7,
-            title: 'Quiz da Grande Final — Revisão Geral da Trilha Python + Flet + IA',
-            subtitle: '10 questões integrando todos os pilares da nossa jornada antes da Feira de Soluções!',
-            questions: [
-                {
-                    id: 'q7_1',
-                    topic: 'Revisão Geral • Engenharia de Prompt e IA',
-                    question: 'Ao usar uma IA generativa como co-piloto no projeto (com o arquivo GEMINI.md), qual é a postura correta do programador?',
-                    options: [
-                        { letter: 'A', text: 'Dar contexto claro, pedir explicações passo a passo, auditar e testar cada linha antes de colocar no app.', isCorrect: true, explanation: 'Perfeito! Você é o piloto e arquiteto do software; a IA é sua copiloto!' },
-                        { letter: 'B', text: 'Copiar qualquer código sem ler e sem saber explicar na apresentação.', isCorrect: false, explanation: 'Na banca e na vida real, precisamos compreender e validar tudo que está no nosso código.' },
-                        { letter: 'C', text: 'Pedir apenas "faz tudo aí" sem dizer qual é o problema nem as regras.', isCorrect: false, explanation: 'Prompts vagos geram códigos genéricos ou cheios de bugs.' },
-                        { letter: 'D', text: 'Desativar o try/except porque a IA nunca comete erros.', isCorrect: false, explanation: 'Toda aplicação real precisa de validação e testes humanos.' }
-                    ]
-                },
-                {
-                    id: 'q7_2',
-                    topic: 'Revisão Geral • Variáveis e Condicionais',
-                    question: 'Qual estrutura decide qual caminho o programa deve seguir com base em uma condição (ex: verificar se o consumo de água passou da meta)?',
-                    options: [
-                        { letter: 'A', text: 'if / elif / else', isCorrect: true, explanation: 'Exato! As condicionais permitem ao app tomar decisões inteligentes!' },
-                        { letter: 'B', text: 'import flet', isCorrect: false, explanation: 'import serve para carregar bibliotecas no código.' },
-                        { letter: 'C', text: '.append()', isCorrect: false, explanation: '.append() adiciona elementos ao final de uma lista.' },
-                        { letter: 'D', text: 'page.title', isCorrect: false, explanation: 'page.title define o título da janela no Flet.' }
-                    ]
-                },
-                {
-                    id: 'q7_3',
-                    topic: 'Revisão Geral • Blindagem com try/except',
-                    question: 'Durante a demonstração ao vivo na Feira de Soluções, um visitante digita "abc" em um campo de preço do seu app. O que garante que seu app não vai travar?',
-                    options: [
-                        { letter: 'A', text: 'Ter envolvido a conversão int()/float() em um bloco try / except ValueError mostrando um aviso visual na tela.', isCorrect: true, explanation: 'Isso mesmo! O try/except blinda o seu app durante a auditoria ao vivo!' },
-                        { letter: 'B', text: 'Aumentar o tamanho da fonte do título.', isCorrect: false, explanation: 'Estética não impede exceções de conversão de tipo.' },
-                        { letter: 'C', text: 'Usar apenas variáveis globais sem validação.', isCorrect: false, explanation: 'Sem validação ou try/except, converter "abc" para número sempre gera ValueError.' },
-                        { letter: 'D', text: 'Trocar a cor de fundo para azul.', isCorrect: false, explanation: 'A cor de fundo não trata erros de entrada de dados.' }
-                    ]
-                },
-                {
-                    id: 'q7_4',
-                    topic: 'Revisão Geral • Laços de Repetição',
-                    question: 'Para percorrer todos os itens cadastrados em uma lista e criar um card visual para cada um na tela do Flet, qual laço usamos?',
-                    options: [
-                        { letter: 'A', text: 'for item in lista:', isCorrect: true, explanation: 'Perfeito! O laço for percorre cada elemento da lista de forma limpa e automática!' },
-                        { letter: 'B', text: 'except ValueError:', isCorrect: false, explanation: 'except captura erros, não percorre listas.' },
-                        { letter: 'C', text: 'def item():', isCorrect: false, explanation: 'def define uma função.' },
-                        { letter: 'D', text: 'break', isCorrect: false, explanation: 'break interrompe um laço.' }
-                    ]
-                },
-                {
-                    id: 'q7_5',
-                    topic: 'Revisão Geral • Listas + Dicionários',
-                    question: 'Qual combinação de estruturas é perfeita para guardar vários registros completos na memória do app (ex: vários livros, cada um com título, autor e status)?',
-                    options: [
-                        { letter: 'A', text: 'Uma Lista de Dicionários: [ {"titulo": "...", "autor": "..."}, ... ]', isCorrect: true, explanation: 'Combinação campeã! A lista guarda a coleção inteira e cada dicionário organiza os campos com chaves claras!' },
-                        { letter: 'B', text: 'Trinta variáveis soltas chamadas livro1, livro2, livro3...', isCorrect: false, explanation: 'Variáveis soltas não escalam e são difíceis de percorrer com for.' },
-                        { letter: 'C', text: 'Apenas um número float.', isCorrect: false, explanation: 'Um float guarda apenas um único número decimal.' },
-                        { letter: 'D', text: 'Um comando break solto.', isCorrect: false, explanation: 'break é um controle de loop, não uma estrutura de dados.' }
-                    ]
-                },
-                {
-                    id: 'q7_6',
-                    topic: 'Revisão Geral • Funções (def)',
-                    question: 'Por que dividimos o código do nosso aplicativo em funções (def) em vez de misturar tudo?',
-                    options: [
-                        { letter: 'A', text: 'Para organizar o código em blocos reutilizáveis, fáceis de ler, testar e conectar aos botões (on_click).', isCorrect: true, explanation: 'Exato! Modularizar com def deixa o projeto limpo e permite conectar ações aos eventos do Flet.' },
-                        { letter: 'B', text: 'Porque o Python proíbe códigos com mais de 10 linhas fora de funções.', isCorrect: false, explanation: 'O Python não impõe esse limite, mas organizar em funções é uma prática essencial de engenharia.' },
-                        { letter: 'C', text: 'Para deixar o código impossível de ser lido por outras pessoas.', isCorrect: false, explanation: 'Pelo contrário: boas funções deixam o código muito mais legível!' },
-                        { letter: 'D', text: 'Para apagar os dados da lista toda vez que o app abre.', isCorrect: false, explanation: 'Funções executam exatamente a lógica que programarmos nelas.' }
-                    ]
-                },
-                {
-                    id: 'q7_7',
-                    topic: 'Revisão Geral • Flet UI',
-                    question: 'Qual dupla de comandos usamos no Flet para adicionar um componente na janela inicial e para atualizar a janela após mudanças?',
-                    options: [
-                        { letter: 'A', text: 'page.add(...) e page.update()', isCorrect: true, explanation: 'Certíssimo! page.add() coloca os controles na página e page.update() atualiza a tela!' },
-                        { letter: 'B', text: 'page.append(...) e page.print()', isCorrect: false, explanation: 'Em Flet usamos page.add() e page.update().' },
-                        { letter: 'C', text: 'input() e print()', isCorrect: false, explanation: 'Esses são comandos de terminal em modo texto.' },
-                        { letter: 'D', text: 'ft.start() e ft.stop()', isCorrect: false, explanation: 'Os métodos corretos do objeto page são .add() e .update().' }
-                    ]
-                },
-                {
-                    id: 'q7_8',
-                    topic: 'Revisão Geral • Estrutura do Pitch',
-                    question: 'Em um Pitch de 3 a 5 minutos na Feira de Soluções, qual é a sequência mais clara para encantar a banca?',
-                    options: [
-                        { letter: 'A', text: '1º Problema Real (Dor/ODS) → 2º Solução (Demonstração ao vivo do App Flet) → 3º Arquitetura do Código (Bastidores Python).', isCorrect: true, explanation: 'Perfeito! Começar pelo problema engaja a plateia, a demo prova que funciona e a arquitetura mostra seu domínio técnico!' },
-                        { letter: 'B', text: 'Ler 200 linhas de código em voz alta sem mostrar o aplicativo funcionando.', isCorrect: false, explanation: 'Mostrar o problema e a demonstração visual primeiro torna a apresentação muito mais clara.' },
-                        { letter: 'C', text: 'Falar apenas sobre a cor do botão e encerrar em 10 segundos.', isCorrect: false, explanation: 'O pitch deve apresentar o problema, a solução prática e a lógica construída pela equipe.' },
-                        { letter: 'D', text: 'Esconder o código caso alguém faça uma pergunta técnica.', isCorrect: false, explanation: 'Na Auditoria Viva, mostrar e explicar suas listas, funções e try/except valoriza o trabalho da dupla!' }
-                    ]
-                },
-                {
-                    id: 'q7_9',
-                    topic: 'Revisão Geral • ODS e Impacto Real',
-                    question: 'O que significa conectar o seu aplicativo a um ODS (Objetivo de Desenvolvimento Sustentável) ou problema da escola/comunidade?',
-                    options: [
-                        { letter: 'A', text: 'Usar a programação como ferramenta para resolver uma necessidade real das pessoas ao nosso redor.', isCorrect: true, explanation: 'Exato! Programar ganha propósito quando transforma e melhora a vida da nossa escola ou comunidade!' },
-                        { letter: 'B', text: 'Criar um programa que ninguém nunca vai conseguir usar.', isCorrect: false, explanation: 'O objetivo do projeto é criar soluções úteis, acessíveis e funcionais.' },
-                        { letter: 'C', text: 'Decorar siglas sem relação com o aplicativo.', isCorrect: false, explanation: 'O ODS escolhido reflete o impacto prático do problema que sua dupla decidiu resolver.' },
-                        { letter: 'D', text: 'Proibir o uso de listas e dicionários no projeto.', isCorrect: false, explanation: 'Listas e dicionários são a base técnica para armazenar os dados da solução.' }
-                    ]
-                },
-                {
-                    id: 'q7_10',
-                    topic: 'Revisão Geral • Mentalidade Dev',
-                    question: 'Ao olhar para trás desde a Aula 01 até hoje, qual é a maior conquista de quem domina a lógica de programação com Python?',
-                    options: [
-                        { letter: 'A', text: 'Deixar de ser apenas consumidor passivo de tecnologia para se tornar CRIADOR de soluções digitais com pensamento crítico!', isCorrect: true, explanation: 'Parabéns pela jornada! Vocês agora sabem transformar ideias em software real com Python, Flet e IA responsável!' },
-                        { letter: 'B', text: 'Nunca mais precisar testar nenhum código.', isCorrect: false, explanation: 'Testar e refinar faz parte do trabalho até dos programadores mais experientes do mundo.' },
-                        { letter: 'C', text: 'Decorar todos os dicionários do mundo sem entender a lógica.', isCorrect: false, explanation: 'Programar não é decorar, e sim saber raciocinar, estruturar e resolver problemas!' },
-                        { letter: 'D', text: 'Usar apenas um único comando para tudo.', isCorrect: false, explanation: 'Nossa caixa de ferramentas agora é completa: variáveis, if/else, try/except, loops, listas, funções, dicts e Flet!' }
-                    ]
-                }
-            ]
         }
     };
 
@@ -1661,254 +1545,6 @@
                     }
                 ],
                 starterHint: 'import flet as ft\n\ndef main(page: ft.Page):\n    page.title = "Meu App Flet"\n    page.theme_mode = ft.ThemeMode.DARK\n\n    titulo = ft.Text("🚀 Calculadora de Metas", size=24, weight="bold")\n    campo_nome = ft.TextField(label="Qual é a sua meta de hoje?")\n    resposta = ft.Text("", size=18, color="cyan")\n\n    def salvar_meta(e):\n        if campo_nome.value.strip() == "":\n            resposta.value = "⚠️ Digite uma meta antes de salvar!"\n        else:\n            resposta.value = f"✅ Meta cadastrada: {campo_nome.value}"\n            campo_nome.value = ""\n        page.update()\n\n    botao = ft.ElevatedButton("Salvar Meta", on_click=salvar_meta)\n    page.add(ft.Column([titulo, campo_nome, botao, resposta]))\n\nft.app(target=main)'
-            }
-        },
-
-        aula06: {
-            id: 'hw_aula06',
-            lessonNumber: 6,
-            lessonTag: 'AULA 06 • SPRINT FINAL, INTEGRAÇÃO IA E PREPARAÇÃO DO PITCH',
-            title: 'Tarefa de Casa — Aula 06: Reta Final para a Feira de Soluções (09/12)',
-            subtitle: '5 questões rápidas de revisão de blindagem e Pitch + Registro do Código/Roteiro Final da Dupla',
-            dueInfo: 'Entregar antes da Feira Final (09/12)',
-            questions: [
-                {
-                    id: 'hw6_q1',
-                    question: '1. Para que serve o arquivo GEMINI.md na pasta do projeto da sua dupla?',
-                    options: [
-                        {
-                            letter: 'A',
-                            text: 'Para dar contexto do projeto e definir regras pedagógicas para que a IA atue como tutora/copiloto sem entregar código complexo incompreensível.',
-                            isCorrect: true,
-                            explanation: 'Exato! O GEMINI.md garante que a IA conheça o objetivo do seu app e respeite as ferramentas que você domina.'
-                        },
-                        {
-                            letter: 'B',
-                            text: 'Para substituir o arquivo principal .py do Python.',
-                            isCorrect: false,
-                            explanation: 'O GEMINI.md é um arquivo de instruções em Markdown para a IA; o código do app fica no arquivo .py.'
-                        },
-                        {
-                            letter: 'C',
-                            text: 'Para deixar o computador sem acesso ao teclado.',
-                            isCorrect: false,
-                            explanation: 'Ele é apenas um documento de texto com diretrizes de contexto para o assistente de IA.'
-                        },
-                        {
-                            letter: 'D',
-                            text: 'Para apagar os comentários do código.',
-                            isCorrect: false,
-                            explanation: 'Pelo contrário, ele incentiva código bem comentado e didático.'
-                        }
-                    ]
-                },
-                {
-                    id: 'hw6_q2',
-                    question: '2. No Teste de Usabilidade Cruzado (Dupla A testa o app da Dupla B), o que devemos observar?',
-                    options: [
-                        {
-                            letter: 'A',
-                            text: 'Se os botões e textos são claros e se o app está blindado contra cliques com campos vazios ou letras em campos numéricos.',
-                            isCorrect: true,
-                            explanation: 'Perfeito! Testar com outra dupla revela bugs e melhorias de usabilidade antes do grande dia da Feira!'
-                        },
-                        {
-                            letter: 'B',
-                            text: 'Apenas se o computador do colega tem a mesma cor de gabinete.',
-                            isCorrect: false,
-                            explanation: 'O foco do teste de usabilidade é a experiência do usuário e a estabilidade do software.'
-                        },
-                        {
-                            letter: 'C',
-                            text: 'Apagar o código da outra dupla sem avisar.',
-                            isCorrect: false,
-                            explanation: 'O teste cruzado é colaborativo e construtivo para ajudar os colegas a polirem seus apps.'
-                        },
-                        {
-                            letter: 'D',
-                            text: 'Ignorar qualquer erro ValueError que aparecer.',
-                            isCorrect: false,
-                            explanation: 'Todo ValueError encontrado no teste deve ser corrigido com validação ou try/except!'
-                        }
-                    ]
-                },
-                {
-                    id: 'hw6_q3',
-                    question: '3. Qual é a estrutura de 3 partes do Pitch que cada dupla apresentará no dia 09/12?',
-                    options: [
-                        {
-                            letter: 'A',
-                            text: '1) O Problema (Dor real/ODS) → 2) A Solução (Demo ao vivo do App) → 3) A Arquitetura (Explicação do código Python).',
-                            isCorrect: true,
-                            explanation: 'Certíssimo! Essa estrutura de 3 atos deixa a apresentação profissional, dinâmica e objetiva!'
-                        },
-                        {
-                            letter: 'B',
-                            text: '1) Ligar o PC → 2) Desligar o PC → 3) Ir embora sem mostrar nada.',
-                            isCorrect: false,
-                            explanation: 'A Feira é o momento de brilhar mostrando o problema resolvido, o app funcionando e o código!'
-                        },
-                        {
-                            letter: 'C',
-                            text: 'Falar apenas sobre a Aula 01 durante 20 minutos.',
-                            isCorrect: false,
-                            explanation: 'O pitch é focado no projeto da dupla e dura de 3 a 5 minutos.'
-                        },
-                        {
-                            letter: 'D',
-                            text: 'Mostrar apenas uma imagem estática sem abrir o código.',
-                            isCorrect: false,
-                            explanation: 'A demonstração do app e a Auditoria Viva do código são partes essenciais da apresentação.'
-                        }
-                    ]
-                },
-                {
-                    id: 'hw6_q4',
-                    question: '4. Na "Auditoria Viva" (defesa técnica), o que os professores podem perguntar para a dupla?',
-                    options: [
-                        {
-                            letter: 'A',
-                            text: 'Onde estão a lista/dicionário, as funções (def), o laço (for/while) e o tratamento de erros (try/except) dentro do código do app.',
-                            isCorrect: true,
-                            explanation: 'Exato! Saber apontar e explicar cada bloco do seu próprio código comprova a sua autoria e aprendizado!'
-                        },
-                        {
-                            letter: 'B',
-                            text: 'Apenas perguntas sobre capitais de países distantes.',
-                            isCorrect: false,
-                            explanation: 'A Auditoria Viva é sobre a lógica do código que vocês mesmos construíram.'
-                        },
-                        {
-                            letter: 'C',
-                            text: 'Pedir para programar em linguagem de máquina binária 0 e 1 de olhos fechados.',
-                            isCorrect: false,
-                            explanation: 'As perguntas são tranquilas e baseadas exatamente no código Python do projeto da dupla.'
-                        },
-                        {
-                            letter: 'D',
-                            text: 'Nenhuma pergunta; é proibido falar sobre Python na feira.',
-                            isCorrect: false,
-                            explanation: 'Explicar como o Python faz o app funcionar é o ponto alto da defesa técnica!'
-                        }
-                    ]
-                },
-                {
-                    id: 'hw6_q5',
-                    question: '5. Qual checklist técnico garante nota máxima no código do projeto final?',
-                    options: [
-                        {
-                            letter: 'A',
-                            text: 'Ter interface Flet (ou fluxo completo), usar Lista/Dicionário, Funções (def), Condicionais/Laços e Blindagem (try/except ou validação de campos vazios).',
-                            isCorrect: true,
-                            explanation: 'Perfeito! Esse checklist reúne todas as ferramentas que aprendemos ao longo do curso!'
-                        },
-                        {
-                            letter: 'B',
-                            text: 'Ter apenas uma linha com print("Oi").',
-                            isCorrect: false,
-                            explanation: 'O projeto final integra os pilares aprendidos para resolver um problema real.'
-                        },
-                        {
-                            letter: 'C',
-                            text: 'Não usar nenhuma variável nem função.',
-                            isCorrect: false,
-                            explanation: 'Variáveis, coleções e funções são indispensáveis para o funcionamento do app.'
-                        },
-                        {
-                            letter: 'D',
-                            text: 'Deixar erros de sintaxe propositais para o app não abrir.',
-                            isCorrect: false,
-                            explanation: 'O código deve estar testado e rodando sem erros de sintaxe.'
-                        }
-                    ]
-                }
-            ],
-            practicalTask: {
-                title: '💻 Entrega Prévia da Aula 06: Código do App da Dupla + Roteiro de Pitch',
-                description: 'Cole abaixo a versão atual do código Python do aplicativo da sua dupla (ou o resumo estruturado do Problema + Solução + Código do seu projeto para a Feira do dia 09/12)!',
-                options: [
-                    {
-                        badge: '🚀 Opção 1: Código Python/Flet do Projeto Final da Dupla',
-                        text: 'Cole o código completo do aplicativo que você e sua dupla estão construindo para a Feira de Soluções, contendo listas/dicionários, funções (def) e proteção contra erros (try/except).'
-                    },
-                    {
-                        badge: '🎤 Opção 2: Roteiro do Pitch (3 Atos) + Funções Principais do App',
-                        text: 'Escreva em comentários (#) os 3 atos do seu Pitch (1. Problema/ODS, 2. Como o App resolve, 3. Quais estruturas Python usaram) seguido das funções principais do seu código!'
-                    }
-                ],
-                starterHint: '# PROJETO FINAL — TRILHANDO O CAMINHO DO CÓDIGO\n# Dupla: [Seu Nome] e [Nome da Dupla]\n# Tema / ODS: ...\n# Ato 1 (Problema): ...\n# Ato 2 (Solução): ...\n\nimport flet as ft\n\ndados_cadastrados = []\n\ndef main(page: ft.Page):\n    page.title = "Nosso App Final"\n    # Cole o restante do código do seu projeto aqui!'
-            }
-        },
-
-        aula07: {
-            id: 'hw_aula07',
-            lessonNumber: 7,
-            lessonTag: 'AULA 07 • FEIRA DE SOLUÇÕES, PÓS-TESTE T1 E CERTIFICAÇÃO',
-            title: 'Registro Final — Aula 07: Portfólio do Projeto & Conclusão da Trilha',
-            subtitle: '5 questões finais de consolidação (Pós-Teste Rápido) + Entrega Oficial do Código Final Apresentado',
-            dueInfo: 'Entrega Final — 09/12/2026',
-            questions: [
-                {
-                    id: 'hw7_q1',
-                    question: '1. Qual conjunto de estruturas Python forma a base completa de lógica que você dominou no projeto?',
-                    options: [
-                        { letter: 'A', text: 'Variáveis, Condicionais (if/elif/else), Tratamento de Erros (try/except), Laços (while/for), Listas, Funções (def) e Dicionários.', isCorrect: true, explanation: 'Parabéns! Você completou todos os pilares fundamentais da programação em Python!' },
-                        { letter: 'B', text: 'Apenas o comando print() sem variáveis.', isCorrect: false, explanation: 'Sua jornada cobriu muito mais do que o print(): você dominou lógica, estruturas de dados e interfaces!' },
-                        { letter: 'C', text: 'Apenas edição de imagens sem código.', isCorrect: false, explanation: 'Vocês programaram software real em Python com Flet!' },
-                        { letter: 'D', text: 'Nenhum comando de decisão ou repetição.', isCorrect: false, explanation: 'Decisão e repetição foram pilares essenciais de todas as aulas.' }
-                    ]
-                },
-                {
-                    id: 'hw7_q2',
-                    question: '2. Quando um aplicativo Flet precisa guardar vários cadastros estruturados (ex: nome, categoria e valor) em memória, qual é a melhor estrutura?',
-                    options: [
-                        { letter: 'A', text: 'Uma lista contendo dicionários: [{"nome": "...", "valor": 10}, ...]', isCorrect: true, explanation: 'Exato! Listas de dicionários permitem armazenar, listar com for e filtrar dados com clareza.' },
-                        { letter: 'B', text: 'Um único número inteiro.', isCorrect: false, explanation: 'Um número inteiro guarda apenas um valor simples.' },
-                        { letter: 'C', text: 'Um erro ZeroDivisionError.', isCorrect: false, explanation: 'ZeroDivisionError é uma exceção matemática.' },
-                        { letter: 'D', text: 'Um comentário vazio.', isCorrect: false, explanation: 'Comentários são ignorados pelo Python e não guardam dados em execução.' }
-                    ]
-                },
-                {
-                    id: 'hw7_q3',
-                    question: '3. Por que o uso de try / except é indispensável em aplicativos usados por pessoas reais?',
-                    options: [
-                        { letter: 'A', text: 'Porque impede que entradas inesperadas do usuário (como letras em campos numéricos) fechem ou travem o aplicativo.', isCorrect: true, explanation: 'Perfeito! Tratamento de exceções garante resiliência e boa experiência ao usuário.' },
-                        { letter: 'B', text: 'Porque deixa a fonte do texto maior.', isCorrect: false, explanation: 'Quem altera o tamanho da fonte no Flet é a propriedade size.' },
-                        { letter: 'C', text: 'Porque apaga todas as funções do arquivo.', isCorrect: false, explanation: 'O try/except protege as funções contra quebras inesperadas.' },
-                        { letter: 'D', text: 'Porque substitui o comando def.', isCorrect: false, explanation: 'def cria funções e try/except trata erros.' }
-                    ]
-                },
-                {
-                    id: 'hw7_q4',
-                    question: '4. No Flet, o que acontece quando o usuário clica em um botão configurado com on_click=salvar_dados?',
-                    options: [
-                        { letter: 'A', text: 'O Flet executa a função salvar_dados(e), que lê os campos (.value), processa a lógica e chama page.update() para atualizar a tela.', isCorrect: true, explanation: 'Certíssimo! Esse é o ciclo de eventos de toda aplicação gráfica moderna!' },
-                        { letter: 'B', text: 'O Python desliga o computador imediatamente.', isCorrect: false, explanation: 'O evento on_click dispara apenas a função Python associada ao botão.' },
-                        { letter: 'C', text: 'Nada acontece porque botões no Flet são apenas decorativos.', isCorrect: false, explanation: 'Com on_click os botões executam qualquer lógica Python que você programar.' },
-                        { letter: 'D', text: 'O código é apagado do arquivo .py.', isCorrect: false, explanation: 'O arquivo .py permanece intacto.' }
-                    ]
-                },
-                {
-                    id: 'hw7_q5',
-                    question: '5. Qual é a regra de ouro do Uso Ético e Crítico de IA que praticamos no projeto UFCI-MG / FAPEMIG?',
-                    options: [
-                        { letter: 'A', text: 'Usar a IA como copiloto e tutora, mas sempre compreender, testar, validar e saber explicar cada linha do nosso código.', isCorrect: true, explanation: 'Excelente! A autoria e o pensamento computacional são sempre seus!' },
-                        { letter: 'B', text: 'Copiar código sem ler e sem testar.', isCorrect: false, explanation: 'Todo código precisa ser compreendido e auditado pelo desenvolvedor.' },
-                        { letter: 'C', text: 'Nunca fazer perguntas nem testar o programa.', isCorrect: false, explanation: 'Questionar, testar e depurar são habilidades centrais da programação.' },
-                        { letter: 'D', text: 'Deixar o aplicativo com erros sem corrigir.', isCorrect: false, explanation: 'Sempre testamos e corrigimos os erros antes da entrega.' }
-                    ]
-                }
-            ],
-            practicalTask: {
-                title: '🏆 Portfólio Final (Aula 07): Código Oficial Apresentado na Feira + Reflexão',
-                description: 'Registre aqui a versão final oficial do código do aplicativo apresentado pela sua dupla na Feira de Soluções do dia 09/12 e deixe um comentário sobre o que mais gostou de aprender!',
-                options: [
-                    {
-                        badge: '🎓 Opção Única: Código Final do App da Dupla (Certificação 30h)',
-                        text: 'Cole o código Python/Flet final apresentado hoje na Feira de Soluções para ficar salvo no seu portfólio oficial do projeto Trilhando o Caminho do Código!'
-                    }
-                ],
-                starterHint: '# PORTFÓLIO OFICIAL — FEIRA DE SOLUÇÕES (09/12/2026)\n# Nome do App: ...\n# Dupla: ...\n\nimport flet as ft\n# Cole aqui a versão final do seu código!'
             }
         }
     };
@@ -2832,6 +2468,13 @@
                 cohortsConfig: cohortsCfg,
                 updatedAt: cohortsCfg.updatedAt || new Date().toISOString()
             });
+            usersPayload.push({
+                id: '__classroom_final_projects__',
+                role: 'system_final_projects',
+                projects: getFinalProjects(),
+                deletedProjectIds: getDeletedProjectIds(),
+                updatedAt: new Date().toISOString()
+            });
             const payload = {
                 id: 'main_state',
                 users_json: usersPayload,
@@ -2891,6 +2534,7 @@
                 const prevQuizzesJson = JSON.stringify(getUnlockedQuizzes());
                 const prevUsersJson = localStorage.getItem(STORAGE_KEY_USERS) || '';
                 const prevSubsJson = localStorage.getItem(STORAGE_KEY_SUBMISSIONS) || '';
+                const prevProjectsJson = localStorage.getItem(STORAGE_KEY_PROJECTS) || '';
                 const remote = rows[0];
                 if (Array.isArray(remote.users_json)) {
                     const mergedUsers = mergeUsersWithAttendance(getUsers(), remote.users_json);
@@ -2910,9 +2554,10 @@
                     const nextQuizzes = getUnlockedQuizzes();
                     const nextUsersJson = localStorage.getItem(STORAGE_KEY_USERS) || '';
                     const nextSubsJson = localStorage.getItem(STORAGE_KEY_SUBMISSIONS) || '';
+                    const nextProjectsJson = localStorage.getItem(STORAGE_KEY_PROJECTS) || '';
                     const lessonsChanged = JSON.stringify(nextLessons) !== prevLessonsJson;
                     const quizzesChanged = JSON.stringify(nextQuizzes) !== prevQuizzesJson;
-                    const dataChanged = lessonsChanged || quizzesChanged || nextUsersJson !== prevUsersJson || nextSubsJson !== prevSubsJson;
+                    const dataChanged = lessonsChanged || quizzesChanged || nextUsersJson !== prevUsersJson || nextSubsJson !== prevSubsJson || nextProjectsJson !== prevProjectsJson;
                     if (lessonsChanged) {
                         window.dispatchEvent(new CustomEvent('trilhando:lessonschange', { detail: { unlocked: nextLessons } }));
                     }
@@ -2968,6 +2613,16 @@
                 const remCTs = rem.cohortsConfig.updatedAt || rem.updatedAt || '';
                 if (remCTs && remCTs !== '1970-01-01T00:00:00.000Z' && (!locCTs || remCTs >= locCTs)) {
                     saveCohortsConfig(rem.cohortsConfig, true);
+                }
+            }
+            if (rem && rem.id === '__classroom_final_projects__') {
+                let delProjIds = getDeletedProjectIds();
+                if (Array.isArray(rem.deletedProjectIds)) {
+                    delProjIds = saveDeletedProjectIds(delProjIds.concat(rem.deletedProjectIds));
+                }
+                if (Array.isArray(rem.projects)) {
+                    const mergedProjs = mergeProjectsList(getFinalProjects(), rem.projects, delProjIds);
+                    saveFinalProjects(mergedProjs, true);
                 }
             }
         });
@@ -3217,7 +2872,7 @@
         };
     }
 
-    function submitHomework(lessonKey, answersMap, practicalCode, studentComment) {
+    function submitHomework(lessonKey, answersMap, practicalCode, studentComment, studentPrompts) {
         const user = getCurrentUser();
         if (!user) {
             return { ok: false, error: 'Você precisa entrar com seu Nome Completo e Senha antes de enviar a tarefa.' };
@@ -3267,6 +2922,9 @@
             totalQuestions,
             grade10,
             practicalCode: String(practicalCode || '').trim(),
+            studentPrompts: typeof studentPrompts !== 'undefined'
+                ? String(studentPrompts || '').trim()
+                : (existingIdx >= 0 ? (submissions[existingIdx].studentPrompts || '') : ''),
             studentComment: String(studentComment || '').trim(),
             tutorFeedback: existingIdx >= 0 ? (submissions[existingIdx].tutorFeedback || '') : '',
             codeReviewed: existingIdx >= 0 ? Boolean(submissions[existingIdx].codeReviewed) : false,
@@ -3283,9 +2941,9 @@
         return { ok: true, submission: record };
     }
 
-    // Atualização exclusiva da Parte 2 (Código Prático & Comentário) pelo aluno após ter dado baixa
+    // Atualização exclusiva da Parte 2 (Código Prático, Prompts & Comentário) pelo aluno após ter dado baixa
     // Preserva rigorosamente as respostas, nota e gabarito do questionário
-    function updateHomeworkCode(lessonKey, practicalCode, studentComment) {
+    function updateHomeworkCode(lessonKey, practicalCode, studentComment, studentPrompts) {
         const user = getCurrentUser();
         if (!user) {
             return { ok: false, error: 'Você precisa entrar com seu Nome Completo e Senha antes de salvar.' };
@@ -3302,6 +2960,9 @@
 
         const sub = submissions[existingIdx];
         sub.practicalCode = String(practicalCode || '').trim();
+        if (typeof studentPrompts !== 'undefined') {
+            sub.studentPrompts = String(studentPrompts || '').trim();
+        }
         if (typeof studentComment !== 'undefined') {
             sub.studentComment = String(studentComment || '').trim();
         }
@@ -3322,6 +2983,308 @@
         subs[idx].updatedAt = new Date().toISOString();
         saveSubmissions(subs);
         return { ok: true, submission: subs[idx] };
+    }
+
+    // =========================================================================
+    // ENTREGA DE PROJETOS FINAIS (INDIVIDUAL, DUPLA OU TRIO + PIN DE 4 NÚMEROS)
+    // =========================================================================
+
+    function hashProjectPin(rawPin, projectKey) {
+        const cleanPin = String(rawPin || '').trim();
+        const pKey = String(projectKey || 'proj').trim();
+        return 'sha256$' + sha256Hex(AUTH_SALT_PREFIX + 'proj_pin::' + pKey + '::' + cleanPin);
+    }
+
+    function getDeletedProjectIds() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_DELETED_PROJECTS);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed;
+            }
+        } catch (e) {}
+        return [];
+    }
+
+    function saveDeletedProjectIds(ids) {
+        const unique = Array.from(new Set(ids || []));
+        localStorage.setItem(STORAGE_KEY_DELETED_PROJECTS, JSON.stringify(unique));
+        return unique;
+    }
+
+    function getFinalProjects() {
+        const deletedSet = new Set(getDeletedProjectIds());
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_PROJECTS);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    return parsed.filter(p => p && p.id && !deletedSet.has(p.id));
+                }
+            }
+        } catch (e) {}
+        return [];
+    }
+
+    function saveFinalProjects(projects, fromRemote) {
+        const deletedSet = new Set(getDeletedProjectIds());
+        const cleanList = (projects || []).filter(p => p && p.id && !deletedSet.has(p.id));
+        localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(cleanList));
+        if (!fromRemote) {
+            syncToCloudAsync();
+            window.dispatchEvent(new CustomEvent('trilhando:datasync'));
+        }
+        return cleanList;
+    }
+
+    function mergeProjectsList(localArr, remoteArr, deletedIds) {
+        const deletedSet = new Set(deletedIds || getDeletedProjectIds());
+        const byId = new Map();
+        (localArr || []).forEach(p => {
+            if (p && p.id && !deletedSet.has(p.id)) {
+                byId.set(p.id, p);
+            }
+        });
+        (remoteArr || []).forEach(rem => {
+            if (!rem || !rem.id || deletedSet.has(rem.id)) return;
+            const loc = byId.get(rem.id);
+            if (!loc || (rem.updatedAt && (!loc.updatedAt || rem.updatedAt >= loc.updatedAt))) {
+                byId.set(rem.id, rem);
+            }
+        });
+        // Evita duplicidade caso duas máquinas criem o mesmo nome de projeto quase juntas
+        const byKey = new Map();
+        Array.from(byId.values()).forEach(p => {
+            const k = p.projectKey || normalizeUsernameKey(p.projectName) || p.id;
+            const prev = byKey.get(k);
+            if (!prev) {
+                byKey.set(k, p);
+            } else {
+                const prevCreated = prev.createdAt || '9999';
+                const curCreated = p.createdAt || '9999';
+                const keeper = curCreated <= prevCreated ? p : prev;
+                byKey.set(k, keeper);
+            }
+        });
+        return Array.from(byKey.values());
+    }
+
+    function setActiveProjectSession(proj) {
+        if (!proj) {
+            try { sessionStorage.removeItem(STORAGE_KEY_ACTIVE_PROJECT_SESSION); } catch (e) {}
+            return;
+        }
+        try {
+            sessionStorage.setItem(STORAGE_KEY_ACTIVE_PROJECT_SESSION, JSON.stringify({
+                projectId: proj.id,
+                verifiedHash: proj.pinHash || ''
+            }));
+        } catch (e) {}
+    }
+
+    function getActiveProjectSession() {
+        try {
+            const raw = sessionStorage.getItem(STORAGE_KEY_ACTIVE_PROJECT_SESSION);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !parsed.projectId) return null;
+            const proj = getFinalProjects().find(p => p.id === parsed.projectId);
+            if (!proj) {
+                sessionStorage.removeItem(STORAGE_KEY_ACTIVE_PROJECT_SESSION);
+                return null;
+            }
+            if (proj.pinHash && parsed.verifiedHash !== proj.pinHash) {
+                sessionStorage.removeItem(STORAGE_KEY_ACTIVE_PROJECT_SESSION);
+                return null;
+            }
+            return proj;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function logoutFinalProject() {
+        setActiveProjectSession(null);
+        window.dispatchEvent(new CustomEvent('trilhando:datasync'));
+    }
+
+    function createFinalProject({ projectName, teamType, members, pin }) {
+        const cleanProjName = String(projectName || '').trim().replace(/\s+/g, ' ');
+        if (!cleanProjName || cleanProjName.length < 2) {
+            return { ok: false, error: 'Informe um Nome para o Projeto (pelo menos 2 caracteres).' };
+        }
+        const projectKey = normalizeUsernameKey(cleanProjName);
+        if (!projectKey) {
+            return { ok: false, error: 'Informe um Nome de Projeto válido contendo letras ou números.' };
+        }
+
+        const validTypes = { individual: 1, dupla: 2, trio: 3 };
+        const normType = validTypes[teamType] ? teamType : 'dupla';
+        const expectedCount = validTypes[normType];
+
+        const rawMembers = Array.isArray(members) ? members : [];
+        const cleanMembers = [];
+        for (let i = 0; i < expectedCount; i++) {
+            const mName = String(rawMembers[i] || '').trim().replace(/\s+/g, ' ');
+            if (!mName || mName.length < 3) {
+                const label = expectedCount === 1
+                    ? 'o seu Nome Completo'
+                    : `o Nome Completo do Integrante ${i + 1}`;
+                return { ok: false, error: `Por favor, preencha ${label}.` };
+            }
+            cleanMembers.push(mName);
+        }
+
+        const cleanPin = String(pin || '').trim();
+        if (!/^\d{4}$/.test(cleanPin)) {
+            return { ok: false, error: 'O PIN deve conter exatamente 4 números (ex: 1234).' };
+        }
+
+        const projects = getFinalProjects();
+        const existing = projects.find(p =>
+            (p.projectKey && p.projectKey === projectKey) ||
+            normalizeUsernameKey(p.projectName) === projectKey
+        );
+        if (existing) {
+            return {
+                ok: false,
+                error: 'Já existe um projeto cadastrado com este nome! Se o projeto é do seu grupo, mude para "Entrar no Projeto" e digite o PIN de 4 números.'
+            };
+        }
+
+        const currUser = getCurrentUser();
+        const cohortId = (currUser && currUser.cohortId) ? currUser.cohortId : (getActiveCohortId() || DEFAULT_COHORT_ID);
+        const now = new Date().toISOString();
+
+        const newProj = {
+            id: 'proj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            projectName: cleanProjName,
+            projectKey: projectKey,
+            teamType: normType,
+            members: cleanMembers,
+            cohortId: cohortId,
+            pinHash: hashProjectPin(cleanPin, projectKey),
+            code: '',
+            prompts: '',
+            createdByUserId: currUser ? currUser.id : '',
+            lastEditedBy: currUser ? currUser.fullName : cleanMembers[0],
+            createdAt: now,
+            updatedAt: now
+        };
+
+        projects.push(newProj);
+        saveFinalProjects(projects, false);
+        setActiveProjectSession(newProj);
+        return { ok: true, project: newProj };
+    }
+
+    function loginFinalProject({ projectName, pin }) {
+        const cleanProjName = String(projectName || '').trim().replace(/\s+/g, ' ');
+        const projectKey = normalizeUsernameKey(cleanProjName);
+        const cleanPin = String(pin || '').trim();
+
+        if (!cleanProjName || !projectKey) {
+            return { ok: false, error: 'Informe o Nome do Projeto para entrar.' };
+        }
+        if (!/^\d{4}$/.test(cleanPin)) {
+            return { ok: false, error: 'Digite o PIN numérico de 4 dígitos do projeto.' };
+        }
+
+        const attemptKey = 'proj_login::' + projectKey;
+        const attemptEntry = LOGIN_ATTEMPTS_MAP[attemptKey];
+        if (attemptEntry && attemptEntry.lockedUntil && Date.now() < attemptEntry.lockedUntil) {
+            const waitSec = Math.ceil((attemptEntry.lockedUntil - Date.now()) / 1000);
+            return { ok: false, error: `Muitas tentativas incorretas para este projeto. Aguarde ${waitSec}s.` };
+        }
+
+        const projects = getFinalProjects();
+        const found = projects.find(p =>
+            (p.projectKey && p.projectKey === projectKey) ||
+            normalizeUsernameKey(p.projectName) === projectKey ||
+            normalizeName(p.projectName) === normalizeName(cleanProjName)
+        );
+        if (!found) {
+            return { ok: false, error: 'Projeto não encontrado. Confira o nome digitado ou crie o projeto na aba "Criar Projeto".' };
+        }
+
+        const pKey = found.projectKey || normalizeUsernameKey(found.projectName);
+        const candidateHash = hashProjectPin(cleanPin, pKey);
+        if (found.pinHash !== candidateHash) {
+            const cur = LOGIN_ATTEMPTS_MAP[attemptKey] || { count: 0, lockedUntil: 0 };
+            cur.count += 1;
+            if (cur.count >= 5) {
+                cur.lockedUntil = Date.now() + 25000;
+                cur.count = 0;
+            }
+            LOGIN_ATTEMPTS_MAP[attemptKey] = cur;
+            return { ok: false, error: 'PIN de 4 números incorreto para este projeto.' };
+        }
+
+        delete LOGIN_ATTEMPTS_MAP[attemptKey];
+        setActiveProjectSession(found);
+        return { ok: true, project: found };
+    }
+
+    function updateFinalProjectContent({ projectId, code, prompts }) {
+        const currUser = getCurrentUser();
+        const isAdm = currUser && currUser.role === 'admin' && isVerifiedAdminSession(currUser);
+        const activeProj = getActiveProjectSession();
+
+        if (!isAdm && (!activeProj || activeProj.id !== projectId)) {
+            return { ok: false, error: 'Sessão do projeto expirada. Entre novamente com o Nome do Projeto e o PIN de 4 números.' };
+        }
+
+        const projects = getFinalProjects();
+        const idx = projects.findIndex(p => p.id === projectId);
+        if (idx < 0) {
+            return { ok: false, error: 'Projeto não encontrado.' };
+        }
+
+        if (typeof code !== 'undefined') {
+            projects[idx].code = String(code || '');
+        }
+        if (typeof prompts !== 'undefined') {
+            projects[idx].prompts = String(prompts || '');
+        }
+        if (currUser && currUser.fullName) {
+            projects[idx].lastEditedBy = currUser.fullName;
+        }
+        projects[idx].updatedAt = new Date().toISOString();
+
+        saveFinalProjects(projects, false);
+        return { ok: true, project: projects[idx] };
+    }
+
+    function resetFinalProjectPinByAdmin(projectId, newPin) {
+        const currUser = getCurrentUser();
+        if (!currUser || currUser.role !== 'admin' || !isVerifiedAdminSession(currUser)) {
+            return { ok: false, error: 'Apenas administradores podem redefinir o PIN.' };
+        }
+        const cleanPin = String(newPin || '').trim();
+        if (!/^\d{4}$/.test(cleanPin)) {
+            return { ok: false, error: 'O novo PIN deve conter exatamente 4 números (ex: 1234).' };
+        }
+        const projects = getFinalProjects();
+        const idx = projects.findIndex(p => p.id === projectId);
+        if (idx < 0) return { ok: false, error: 'Projeto não encontrado.' };
+
+        const pKey = projects[idx].projectKey || normalizeUsernameKey(projects[idx].projectName);
+        projects[idx].pinHash = hashProjectPin(cleanPin, pKey);
+        projects[idx].updatedAt = new Date().toISOString();
+        saveFinalProjects(projects, false);
+        return { ok: true, project: projects[idx] };
+    }
+
+    function deleteFinalProjectByAdmin(projectId) {
+        const currUser = getCurrentUser();
+        if (!currUser || currUser.role !== 'admin' || !isVerifiedAdminSession(currUser)) {
+            return { ok: false, error: 'Apenas administradores podem remover projetos.' };
+        }
+        const delIds = getDeletedProjectIds();
+        saveDeletedProjectIds(delIds.concat([projectId]));
+        const remaining = getFinalProjects().filter(p => p.id !== projectId);
+        saveFinalProjects(remaining, false);
+        return { ok: true };
     }
 
     // =========================================================================
@@ -3670,6 +3633,7 @@
 
         const draftAnswers = {};
         let draftCode = '';
+        let draftPrompts = '';
         let draftComment = '';
         let authMode = 'register'; // 'register' | 'login'
         let authFeedback = '';
@@ -3683,6 +3647,7 @@
             if (existing) {
                 Object.assign(draftAnswers, existing.answers || {});
                 draftCode = existing.practicalCode || '';
+                draftPrompts = existing.studentPrompts || '';
                 draftComment = existing.studentComment || '';
             }
             return existing;
@@ -3796,6 +3761,55 @@
                 </div>
             `).join('');
 
+            const hasPromptsField = Boolean(hw.practicalTask && hw.practicalTask.hasPromptsField);
+            const codeLabelText = (hw.practicalTask && hw.practicalTask.codeLabel)
+                ? hw.practicalTask.codeLabel
+                : '📥 Cole seu Código Python abaixo (depois de testar no PC ou Pydroid 3):';
+            const promptsLabelText = (hw.practicalTask && hw.practicalTask.promptsLabel)
+                ? hw.practicalTask.promptsLabel
+                : '🤖 Cole ao lado os Prompts enviados à IA:';
+            const promptsPlaceholderText = (hw.practicalTask && hw.practicalTask.promptsPlaceholder)
+                ? hw.practicalTask.promptsPlaceholder
+                : '# Cole aqui os prompts enviados para a IA...';
+
+            const studentInputsHtml = isAdmView
+                ? (hasPromptsField ? `
+                    <div style="margin-top:4px;">
+                        <span style="display:inline-block;font-size:0.76rem;color:#93c5fd;margin-bottom:8px;">👁️ Pré-visualização dos campos lado a lado exibidos aos alunos:</span>
+                        <div class="tr-dual-code-grid" style="opacity:0.8;">
+                            <div class="tr-dual-code-col">
+                                <label class="tr-field-label">${escapeHtml(codeLabelText)}</label>
+                                <textarea class="tr-code-textarea" rows="6" disabled placeholder="# Campo onde o aluno cola o código Python/Flet do projeto..."></textarea>
+                            </div>
+                            <div class="tr-dual-code-col">
+                                <label class="tr-field-label" style="color:#e9d5ff;">${escapeHtml(promptsLabelText)}</label>
+                                <textarea class="tr-code-textarea tr-prompts-textarea" rows="6" disabled placeholder="${escapeHtml(promptsPlaceholderText)}"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                ` : '')
+                : (hasPromptsField ? `
+                    <div class="tr-dual-code-grid">
+                        <div class="tr-dual-code-col">
+                            <label class="tr-field-label" for="trHwPracticalCode">${escapeHtml(codeLabelText)}</label>
+                            <textarea id="trHwPracticalCode" class="tr-code-textarea" rows="10" placeholder="# Cole aqui o código Python/Flet do projeto da sua dupla...\nimport flet as ft\n\ndef main(page: ft.Page):\n    ...">${escapeHtml(draftCode)}</textarea>
+                        </div>
+                        <div class="tr-dual-code-col">
+                            <label class="tr-field-label" for="trHwStudentPrompts" style="color:#e9d5ff;">${escapeHtml(promptsLabelText)}</label>
+                            <textarea id="trHwStudentPrompts" class="tr-code-textarea tr-prompts-textarea" rows="10" placeholder="${escapeHtml(promptsPlaceholderText)}">${escapeHtml(draftPrompts)}</textarea>
+                        </div>
+                    </div>
+
+                    <label class="tr-field-label" for="trHwStudentComment" style="margin-top:12px;">💬 Comentário, Nome da Dupla ou Observação sobre o Projeto (opcional):</label>
+                    <input type="text" id="trHwStudentComment" class="tr-input" placeholder="Ex: Dupla com Maria Clara — fizemos um app de controle de gastos no Antigravity!" value="${escapeHtml(draftComment)}">
+                ` : `
+                    <label class="tr-field-label" for="trHwPracticalCode">${escapeHtml(codeLabelText)}</label>
+                    <textarea id="trHwPracticalCode" class="tr-code-textarea" rows="8" placeholder="# Cole aqui o código Python que você fez e testou...\nnome = input('Digite seu nome: ')\nprint(f'Olá, {nome}!')">${escapeHtml(draftCode)}</textarea>
+
+                    <label class="tr-field-label" for="trHwStudentComment" style="margin-top:12px;">💬 Comentário ou Dúvida sobre a Prática (opcional):</label>
+                    <input type="text" id="trHwStudentComment" class="tr-input" placeholder="Ex: Fiz pelo celular no Pydroid 3 e funcionou certinho! / Tive dúvida no elif..." value="${escapeHtml(draftComment)}">
+                `);
+
             modal.innerHTML = `
                 <div class="tr-hw-modal-card">
                     <div class="tr-hw-modal-top">
@@ -3824,7 +3838,7 @@
                             <div class="tr-tutor-feedback-banner" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.4);">
                                 <strong style="color:#10b981;">🔒 Questionário Concluído e Registrado (${existingSub.correctCount}/${existingSub.totalQuestions} acertos • Nota ${existingSub.grade10}):</strong>
                                 <p style="margin-top:4px;font-size:0.83rem;color:#cbd5e1;">
-                                    As respostas e a nota do questionário já foram salvas e estão travadas para consulta. <strong>Você pode continuar editando seu código prático abaixo na Parte 2!</strong>
+                                    As respostas e a nota do questionário já foram salvas e estão travadas para consulta. <strong>${hasPromptsField ? 'Você pode continuar editando seu código e seus prompts da IA abaixo na Parte 2!' : 'Você pode continuar editando seu código prático abaixo na Parte 2!'}</strong>
                                 </p>
                             </div>
                         ` : ''}
@@ -3846,8 +3860,8 @@
                         </div>
 
                         <div class="tr-hw-section-title" style="margin-top:28px;">
-                            <span>💻 PARTE 2 — Prática de Código (PC / VS Code ou Celular / Pydroid 3)</span>
-                            <small>${isAdmView ? 'Enunciado da prática que os alunos devem entregar:' : (isSubmitted ? 'Você pode editar seu código e comentários quantas vezes quiser:' : 'Sem correção automática: teste seu código primeiro e cole ele aqui como comentário para corrigirmos na próxima aula!')}</small>
+                            <span>${hasPromptsField ? '💻🤖 PARTE 2 — Backup do Código Python + Registro dos Prompts da IA' : '💻 PARTE 2 — Prática de Código (PC / VS Code ou Celular / Pydroid 3)'}</span>
+                            <small>${isAdmView ? 'Enunciado da prática que os alunos devem entregar:' : (isSubmitted ? (hasPromptsField ? 'Você pode editar seu código, seus prompts e comentários quantas vezes quiser:' : 'Você pode editar seu código e comentários quantas vezes quiser:') : (hasPromptsField ? 'Salve seu código à esquerda para não perder e cole os prompts enviados à IA à direita!' : 'Sem correção automática: teste seu código primeiro e cole ele aqui como comentário para corrigirmos na próxima aula!'))}</small>
                         </div>
 
                         <div class="tr-hw-practical-box">
@@ -3862,13 +3876,7 @@
                                 <pre class="nb-q-code" style="margin-top:10px;"><code>${escapeHtml(hw.practicalTask.starterHint)}</code></pre>
                             </details>
 
-                            ${isAdmView ? '' : `
-                            <label class="tr-field-label" for="trHwPracticalCode">📥 Cole seu Código Python abaixo (depois de testar no PC ou Pydroid 3):</label>
-                            <textarea id="trHwPracticalCode" class="tr-code-textarea" rows="8" placeholder="# Cole aqui o código Python que você fez e testou...\nnome = input('Digite seu nome: ')\nprint(f'Olá, {nome}!')">${escapeHtml(draftCode)}</textarea>
-
-                            <label class="tr-field-label" for="trHwStudentComment" style="margin-top:12px;">💬 Comentário ou Dúvida sobre a Prática (opcional):</label>
-                            <input type="text" id="trHwStudentComment" class="tr-input" placeholder="Ex: Fiz pelo celular no Pydroid 3 e funcionou certinho! / Tive dúvida no elif..." value="${escapeHtml(draftComment)}">
-                            `}
+                            ${studentInputsHtml}
                         </div>
 
                         <div id="trHwSubmitStatusBox"></div>
@@ -3876,13 +3884,13 @@
 
                     <div class="tr-hw-modal-footer">
                         <span style="font-size:0.8rem;color:#94a3b8;">
-                            ${isAdmView ? '🛡️ Modo professor: somente visualização (sem envio).' : (existingSub ? '✅ Questionário salvo! Você pode salvar novas versões do seu código prático.' : '📌 Responda as 5 questões e cole seu código prático antes de enviar.')}
+                            ${isAdmView ? '🛡️ Modo professor: somente visualização (sem envio).' : (existingSub ? (hasPromptsField ? '✅ Questionário salvo! Você pode atualizar seu código e seus prompts a qualquer momento.' : '✅ Questionário salvo! Você pode salvar novas versões do seu código prático.') : (hasPromptsField ? '📌 Responda as 5 questões e cole seu código + prompts usados na IA antes de enviar.' : '📌 Responda as 5 questões e cole seu código prático antes de enviar.'))}
                         </span>
                         <div style="display:flex;gap:12px;">
                             <button type="button" class="tr-btn-ghost" id="trHwCancelBtn">Fechar</button>
                             ${isAdmView ? '' : `
                             <button type="button" class="tr-btn-primary" id="trHwSubmitFinalBtn">
-                                ${existingSub ? '💾 Salvar Alterações do Código' : '🚀 Enviar Tarefa e Ver Nota'}
+                                ${existingSub ? (hasPromptsField ? '💾 Salvar Código e Prompts' : '💾 Salvar Alterações do Código') : '🚀 Enviar Tarefa e Ver Nota'}
                             </button>
                             `}
                         </div>
@@ -3937,13 +3945,18 @@
                 });
             }
 
-            // Keep code & comment synced as student types
+            // Keep code, prompts & comment synced as student types
             const codeArea = document.getElementById('trHwPracticalCode');
+            const promptsArea = document.getElementById('trHwStudentPrompts');
             const commentInput = document.getElementById('trHwStudentComment');
             if (codeArea) {
                 codeArea.addEventListener('input', () => { draftCode = codeArea.value; });
                 // Stop propagation on keydown so space/arrows inside textarea don't advance slides!
                 codeArea.addEventListener('keydown', e => e.stopPropagation());
+            }
+            if (promptsArea) {
+                promptsArea.addEventListener('input', () => { draftPrompts = promptsArea.value; });
+                promptsArea.addEventListener('keydown', e => e.stopPropagation());
             }
             if (commentInput) {
                 commentInput.addEventListener('input', () => { draftComment = commentInput.value; });
@@ -3980,7 +3993,7 @@
                 });
             });
 
-            // Envio Final ou Atualização de Código
+            // Envio Final ou Atualização de Código / Prompts
             const submitBtn = document.getElementById('trHwSubmitFinalBtn');
             if (submitBtn) {
                 submitBtn.addEventListener('click', () => {
@@ -3996,21 +4009,29 @@
 
                     if (!draftCode || draftCode.trim().length < 5) {
                         if (statusBox) {
-                            statusBox.innerHTML = `<div class="tr-auth-alert">⚠️ Cole seu código Python do desafio prático na Parte 2 antes de salvar!</div>`;
+                            statusBox.innerHTML = `<div class="tr-auth-alert">⚠️ Cole seu código Python na Parte 2 antes de salvar!</div>`;
                             statusBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                         }
                         return;
                     }
 
-                    // Se a tarefa JÁ foi entregue (baixa dada), atualiza APENAS o código prático sem alterar as respostas do quiz!
+                    if (hasPromptsField && (!draftPrompts || draftPrompts.trim().length < 5)) {
+                        if (statusBox) {
+                            statusBox.innerHTML = `<div class="tr-auth-alert">⚠️ Cole também os <strong>Prompts enviados para a IA</strong> na caixa ao lado antes de salvar!</div>`;
+                            statusBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                        return;
+                    }
+
+                    // Se a tarefa JÁ foi entregue (baixa dada), atualiza APENAS o código prático e prompts sem alterar as respostas do quiz!
                     if (existingSub) {
-                        const updResult = updateHomeworkCode(lessonKey, draftCode, draftComment);
+                        const updResult = updateHomeworkCode(lessonKey, draftCode, draftComment, draftPrompts);
                         if (updResult.ok) {
                             if (statusBox) {
                                 statusBox.innerHTML = `
                                     <div class="tr-submit-success-box" style="margin-top:14px;">
-                                        <h4>🎉 Código prático atualizado com sucesso, ${escapeHtml(currUser.fullName)}!</h4>
-                                        <p>Seu novo código Python foi salvo para a avaliação dos professores. A pontuação do seu questionário (Nota: <strong>${existingSub.grade10}</strong>) permanece intacta.</p>
+                                        <h4>🎉 ${hasPromptsField ? 'Código e Prompts atualizados com sucesso' : 'Código prático atualizado com sucesso'}, ${escapeHtml(currUser.fullName)}!</h4>
+                                        <p>${hasPromptsField ? 'Seu código Python e os prompts usados na IA foram salvos na nuvem.' : 'Seu novo código Python foi salvo para a avaliação dos professores.'} A pontuação do seu questionário (Nota: <strong>${existingSub.grade10}</strong>) permanece intacta.</p>
                                     </div>
                                 `;
                                 statusBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -4031,7 +4052,7 @@
                         return;
                     }
 
-                    const result = submitHomework(lessonKey, draftAnswers, draftCode, draftComment);
+                    const result = submitHomework(lessonKey, draftAnswers, draftCode, draftComment, draftPrompts);
                     if (result.ok) {
                         renderModalContent();
                         const newStatusBox = document.getElementById('trHwSubmitStatusBox');
@@ -4039,7 +4060,7 @@
                             newStatusBox.innerHTML = `
                                 <div class="tr-submit-success-box">
                                     <h4>🎉 Tarefa enviada com sucesso, ${escapeHtml(currUser.fullName)}!</h4>
-                                    <p>Você acertou <strong>${result.submission.correctCount} de ${result.submission.totalQuestions}</strong> questões objetivas (Nota: <strong>${result.submission.grade10}</strong>) e seu código prático foi salvo para correção!</p>
+                                    <p>Você acertou <strong>${result.submission.correctCount} de ${result.submission.totalQuestions}</strong> questões objetivas (Nota: <strong>${result.submission.grade10}</strong>) e ${hasPromptsField ? 'seu código prático + prompts da IA foram salvos na nuvem!' : 'seu código prático foi salvo para correção!'}</p>
                                     <p style="font-size:0.82rem;margin-top:6px;color:#a7f3d0;">👆 Role as questões acima para ver a explicação detalhada de cada alternativa!</p>
                                 </div>
                             `;
@@ -4328,7 +4349,7 @@
         } else if (e.key === STORAGE_KEY_UNLOCKED_QUIZZES) {
             window.dispatchEvent(new CustomEvent('trilhando:quizzeschange', { detail: { unlocked: getUnlockedQuizzes() } }));
             window.dispatchEvent(new CustomEvent('trilhando:datasync'));
-        } else if (e.key === STORAGE_KEY_USERS || e.key === STORAGE_KEY_SUBMISSIONS || e.key === STORAGE_KEY_ATTENDANCE) {
+        } else if (e.key === STORAGE_KEY_USERS || e.key === STORAGE_KEY_SUBMISSIONS || e.key === STORAGE_KEY_ATTENDANCE || e.key === STORAGE_KEY_PROJECTS) {
             window.dispatchEvent(new CustomEvent('trilhando:datasync'));
         }
     });
@@ -4347,6 +4368,15 @@
         getSubmissions,
         saveSubmissions,
         updateHomeworkCode,
+        getFinalProjects,
+        saveFinalProjects,
+        createFinalProject,
+        loginFinalProject,
+        getActiveProjectSession,
+        logoutFinalProject,
+        updateFinalProjectContent,
+        resetFinalProjectPinByAdmin,
+        deleteFinalProjectByAdmin,
         getUnlockedLessons,
         saveUnlockedLessons,
         isLessonUnlocked,

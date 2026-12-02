@@ -1689,6 +1689,78 @@
         .clean-drawer summary::-webkit-details-marker {
             display: none;
         }
+        /* Estilos da Aba Entrega do Projeto (Individual, Dupla ou Trio + PIN 4 dígitos) */
+        .proj-team-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .proj-team-opt {
+            background: rgba(9, 14, 28, 0.78);
+            border: 1.5px solid rgba(148, 163, 184, 0.24);
+            border-radius: 13px;
+            padding: 12px 10px;
+            cursor: pointer;
+            text-align: center;
+            color: #cbd5e1;
+            font-family: inherit;
+            transition: all 0.18s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .proj-team-opt:hover {
+            border-color: rgba(0, 229, 255, 0.5);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        .proj-team-opt.active {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(16, 185, 129, 0.22));
+            border-color: #00e5ff;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(0, 229, 255, 0.22);
+        }
+        .proj-team-opt .opt-icon {
+            font-size: 1.45rem;
+            line-height: 1;
+        }
+        .proj-team-opt .opt-title {
+            font-size: 0.86rem;
+            font-weight: 800;
+        }
+        .proj-team-opt .opt-sub {
+            font-size: 0.71rem;
+            color: #94a3b8;
+        }
+        .proj-team-opt.active .opt-sub {
+            color: #a7f3d0;
+        }
+        .proj-pin-input {
+            font-family: 'JetBrains Mono', monospace !important;
+            font-size: 1.25rem !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.42em !important;
+            text-align: center;
+        }
+        .proj-member-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            color: #e2e8f0;
+            padding: 4px 11px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        @media (max-width: 600px) {
+            .proj-team-selector {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1931,6 +2003,7 @@ media = (n1 + n2) / <span class="s">2</span>
             <button type="button" class="cls-tab-btn" data-tab="admin-chamada" id="adminChamadaTabBtn" style="display:none;">📅 Chamada</button>
             <button type="button" class="cls-tab-btn" data-tab="admin-correcoes" id="adminCorrecoesTabBtn" style="display:none;">📋 Correções</button>
             <button type="button" class="cls-tab-btn active" data-tab="aulas" id="aulasTabBtn">📚 Aulas</button>
+            <button type="button" class="cls-tab-btn" data-tab="projeto" id="projetoTabBtn" style="border-color:rgba(16,185,129,0.45);">🚀 Entrega do Projeto</button>
             <button type="button" class="cls-tab-btn" data-tab="desafios" id="desafiosTabBtn">🐍 Desafios</button>
             <button type="button" class="cls-tab-btn" data-tab="ranking" id="rankingTabBtn">🏆 Ranking</button>
             <button type="button" class="cls-tab-btn" data-tab="chat-ia" id="chatIaTabBtn">🤖 Chat IA</button>
@@ -1953,6 +2026,13 @@ media = (n1 + n2) / <span class="s">2</span>
         <div class="grid" id="muralAulasGrid">
             <!-- Populated dynamically by renderAulasView() according to admin unlock permissions -->
         </div>
+    </section>
+
+    <!-- =======================================================================
+         ABA ENTREGA DO PROJETO FINAL (ALUNOS COM NOME + PIN 4 DÍGITOS / ADM SEM SENHA)
+    ======================================================================= -->
+    <section class="cls-view-section" id="view-projeto">
+        <div id="projetoViewContainer" style="width:100%;max-width:1180px;margin:0 auto;"></div>
     </section>
 
     <!-- =======================================================================
@@ -2061,7 +2141,7 @@ media = (n1 + n2) / <span class="s">2</span>
 
     <!-- MODAL DE INSPEÇÃO E CORREÇÃO DO PROFESSOR (ADM) -->
     <div class="tr-hw-modal-overlay" id="adminInspectModal">
-        <div class="tr-hw-modal-card" style="max-width:860px;" id="adminInspectModalContent"></div>
+        <div class="tr-hw-modal-card" style="max-width:1020px;" id="adminInspectModalContent"></div>
     </div>
 
     <script src="arquivos-trilhando/Slides/classroom-engine.js"></script>
@@ -2085,6 +2165,26 @@ media = (n1 + n2) / <span class="s">2</span>
         var adminChamadaNotice = '';
         var adminCorrecoesSubTab = 'tarefas'; // 'tarefas' | 'desafios'
         var revealedPasswordsMap = {};
+
+        // Estado da Aba Entrega do Projeto (Alunos & ADM)
+        var projAuthMode = 'create'; // 'create' | 'login'
+        var projCreateName = '';
+        var projCreateTeamType = 'dupla'; // 'individual' | 'dupla' | 'trio'
+        var projCreateMembers = ['', '', ''];
+        var projCreateInitUserId = null;
+        var projCreatePin = '';
+        var projLoginName = '';
+        var projLoginPin = '';
+        var projShowPin = false;
+        var projAuthError = '';
+        var projLoadedId = null;
+        var projDraftCode = '';
+        var projDraftPrompts = '';
+        var projIsDirty = false;
+        var projSaveBannerHtml = '';
+        var admProjFilterCohort = 'all';
+        var admProjFilterType = 'all';
+        var admProjSearch = '';
 
         // Estado do Visualizador de Resoluções de Desafios Python para o ADM
         var admBeeSubView = 'resolutions'; // 'resolutions' | 'by-student' | 'by-challenge'
@@ -2177,20 +2277,22 @@ media = (n1 + n2) / <span class="s">2</span>
                 title: 'Ambiente Virtual (venv), Antigravity, Revisão Flet, T1 & Início do Projeto',
                 desc: 'Criação de e-mail para o Antigravity, ambiente virtual Python (<code>venv</code>) para rodar Flet no laboratório, extensão Python, revisão da Aula 05, Formulário T1 e início do Projeto Final.',
                 slideFile: 'aula-06-slides.html',
-                slideCount: 11,
+                slideCount: 10,
                 hasQuiz: true,
-                hasHw: true
+                hasHw: false,
+                hasProjectBtn: true
             },
             {
                 key: 'aula07',
                 number: 7,
                 date: '09/12',
-                title: 'Feira Final de Soluções, Pós-Teste T1 & Certificação 30h',
-                desc: 'Apresentação pública dos aplicativos desenvolvidos na UFCI-MG, avaliação final e entrega de certificados.',
+                title: 'Feira Final de Soluções & Certificação 30h',
+                desc: 'Apresentação pública dos aplicativos desenvolvidos na UFCI-MG e entrega de certificados oficiais.',
                 slideFile: 'aula-07-slides.html',
-                slideCount: 4,
-                hasQuiz: true,
-                hasHw: true
+                slideCount: 3,
+                hasQuiz: false,
+                hasHw: false,
+                hasProjectBtn: true
             }
         ];
 
@@ -2233,6 +2335,7 @@ media = (n1 + n2) / <span class="s">2</span>
             var adminTabBtn = document.getElementById('adminTabBtn');
             var adminChamadaTabBtn = document.getElementById('adminChamadaTabBtn');
             var adminCorrecoesTabBtn = document.getElementById('adminCorrecoesTabBtn');
+            var projetoTabBtn = document.getElementById('projetoTabBtn');
             var desafiosTabBtn = document.getElementById('desafiosTabBtn');
             var tarefasTabBtn = document.getElementById('tarefasTabBtn');
             var notasTabBtn = document.getElementById('notasTabBtn');
@@ -2241,6 +2344,7 @@ media = (n1 + n2) / <span class="s">2</span>
             if (adminTabBtn) adminTabBtn.style.display = isAdmUser ? 'inline-flex' : 'none';
             if (adminChamadaTabBtn) adminChamadaTabBtn.style.display = isAdmUser ? 'inline-flex' : 'none';
             if (adminCorrecoesTabBtn) adminCorrecoesTabBtn.style.display = isAdmUser ? 'inline-flex' : 'none';
+            if (projetoTabBtn) projetoTabBtn.innerHTML = isAdmUser ? '🚀 Projetos' : '🚀 Entrega do Projeto';
             if (desafiosTabBtn) desafiosTabBtn.innerHTML = isAdmUser ? '🐍 Resoluções' : '🐍 Desafios';
             // Oculta abas exclusivas de alunos quando logado como Professor para evitar excesso de abas
             if (tarefasTabBtn) tarefasTabBtn.style.display = isAdmUser ? 'none' : 'inline-flex';
@@ -2296,9 +2400,14 @@ media = (n1 + n2) / <span class="s">2</span>
                 if (logoutBtn) {
                     logoutBtn.addEventListener('click', function() {
                         window.TrilhandoClassroom.setCurrentUser(null);
+                        if (window.TrilhandoClassroom.logoutFinalProject) {
+                            window.TrilhandoClassroom.logoutFinalProject();
+                        }
                         unauthScreenMode = 'landing';
                         chatIaMountedUserKey = null;
                         chatIaDraftText = '';
+                        projLoadedId = null;
+                        projIsDirty = false;
                         if (activeTab === 'admin' || activeTab === 'admin-chamada' || activeTab === 'admin-correcoes') {
                             switchTab('aulas');
                         }
@@ -2338,7 +2447,7 @@ media = (n1 + n2) / <span class="s">2</span>
 
                     var hwBtnHtml = les.hasHw
                         ? `<button type="button" class="card-action-link hw-link" data-open-homework="${les.key}">${isAdm ? '👁️ Gabarito' : '📝 Tarefa'}</button>`
-                        : '';
+                        : (les.hasProjectBtn ? `<button type="button" class="card-action-link hw-link" data-open-project-tab="1" style="border-color:rgba(16,185,129,0.45);color:#6ee7b7;">${isAdm ? '🚀 Ver Projetos' : '🚀 Entrega do Projeto'}</button>` : '');
 
                     var admLockBtn = isAdm
                         ? `<button type="button" class="card-action-link" data-quick-toggle-lesson="${les.key}" style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;flex:0 0 auto;min-width:auto;padding:8px 10px;" title="Travar aula para os alunos">🔒 Travar</button>`
@@ -2434,6 +2543,12 @@ media = (n1 + n2) / <span class="s">2</span>
                 });
             });
 
+            grid.querySelectorAll('[data-open-project-tab]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    switchTab('projeto');
+                });
+            });
+
             grid.querySelectorAll('.card[data-locked-lesson]').forEach(function(card) {
                 card.addEventListener('click', function(e) {
                     e.preventDefault();
@@ -2482,6 +2597,885 @@ media = (n1 + n2) / <span class="s">2</span>
         function closeLockedLessonMessage() {
             var overlay = document.getElementById('lockedLessonOverlay');
             if (overlay) overlay.classList.remove('active');
+        }
+
+        // =====================================================================
+        // ABA ENTREGA DO PROJETO (ALUNO: NOME DO PROJETO + INDIVIDUAL/DUPLA/TRIO + PIN 4 NÚMEROS | ADM: ACESSO DIRETO SEM SENHA)
+        // =====================================================================
+        function formatTeamTypeBadge(teamType) {
+            if (teamType === 'individual') return '👤 Individual';
+            if (teamType === 'trio') return '👨‍👩‍👦 Trio';
+            return '👥 Dupla';
+        }
+
+        function renderProjetoView() {
+            var container = document.getElementById('projetoViewContainer');
+            if (!container || !window.TrilhandoClassroom) return;
+            var user = window.TrilhandoClassroom.getCurrentUser();
+            if (!user) return;
+
+            var isAdm = user.role === 'admin';
+            if (isAdm) {
+                renderAdminProjectsDashboard(container);
+                return;
+            }
+
+            // Pré-preenche o 1º integrante com o nome completo do aluno logado ao abrir pela primeira vez
+            if (projCreateInitUserId !== user.id) {
+                projCreateInitUserId = user.id;
+                if (!projCreateMembers[0]) {
+                    projCreateMembers[0] = user.fullName || '';
+                }
+            }
+
+            var activeProj = window.TrilhandoClassroom.getActiveProjectSession
+                ? window.TrilhandoClassroom.getActiveProjectSession()
+                : null;
+
+            // 1. TELA DE ACESSO / CRIAÇÃO DO PROJETO (QUANDO NENHUM PROJETO ESTÁ ABERTO NA SESSÃO)
+            if (!activeProj) {
+                projLoadedId = null;
+                projIsDirty = false;
+                projSaveBannerHtml = '';
+
+                var allProjs = window.TrilhandoClassroom.getFinalProjects ? window.TrilhandoClassroom.getFinalProjects() : [];
+                var datalistOpts = allProjs.map(function(p) {
+                    return `<option value="${escapeHtml(p.projectName)}">`;
+                }).join('');
+
+                var memberCount = projCreateTeamType === 'individual' ? 1 : (projCreateTeamType === 'trio' ? 3 : 2);
+                var memberInputsHtml = '';
+                for (var mIdx = 0; mIdx < memberCount; mIdx++) {
+                    var labelTxt = memberCount === 1
+                        ? '👤 Seu Nome Completo:'
+                        : (mIdx === 0
+                            ? '👤 Nome Completo — Integrante 1:'
+                            : (mIdx === 1
+                                ? '👥 Nome Completo — Integrante 2:'
+                                : '👨‍👩‍👦 Nome Completo — Integrante 3:'));
+                    var placeholderTxt = mIdx === 0
+                        ? 'Ex: João Pedro Silva'
+                        : (mIdx === 1 ? 'Ex: Maria Clara Souza' : 'Ex: Gabriel Oliveira Costa');
+                    memberInputsHtml += `
+                        <div>
+                            <label class="tr-field-label" for="projMemberInp_${mIdx}">${labelTxt}</label>
+                            <input type="text" id="projMemberInp_${mIdx}" data-proj-member-idx="${mIdx}" class="tr-input" placeholder="${placeholderTxt}" value="${escapeHtml(projCreateMembers[mIdx] || '')}" autocomplete="off">
+                        </div>
+                    `;
+                }
+
+                container.innerHTML = `
+                    <div class="panel-box" style="max-width:640px;margin:0 auto;padding:28px 26px;border-color:rgba(0,229,255,0.4);box-shadow:0 24px 65px rgba(0,0,0,0.6);">
+                        <div style="text-align:center;margin-bottom:20px;">
+                            <span class="tr-badge-cyan">🚀 ENTREGA OFICIAL DO PROJETO • UFCI-MG &amp; FAPEMIG</span>
+                            <h2 style="font-size:1.45rem;color:#fff;margin-top:8px;">Código &amp; Prompts do Projeto Final</h2>
+                            <p style="font-size:0.86rem;color:var(--text-secondary);margin-top:4px;line-height:1.5;">
+                                Crie o espaço do seu projeto (Individual, Dupla ou Trio) com um <strong>PIN de 4 números</strong> ou entre em um projeto já criado para ver, copiar e editar o código e os prompts!
+                            </p>
+                        </div>
+
+                        <div class="subview-segmented-bar" style="display:grid;grid-template-columns:1fr 1fr;width:100%;margin-bottom:20px;">
+                            <button type="button" class="subview-seg-btn ${projAuthMode === 'create' ? 'active' : ''}" data-proj-auth-mode="create" style="justify-content:center;padding:10px 12px;font-size:0.86rem;">
+                                ✨ Criar Novo Projeto
+                            </button>
+                            <button type="button" class="subview-seg-btn ${projAuthMode === 'login' ? 'active' : ''}" data-proj-auth-mode="login" style="justify-content:center;padding:10px 12px;font-size:0.86rem;">
+                                🔑 Entrar em Projeto Criado
+                            </button>
+                        </div>
+
+                        ${projAuthMode === 'create' ? `
+                            <div style="display:flex;flex-direction:column;gap:15px;">
+                                <div>
+                                    <label class="tr-field-label" for="projCreateNameInp">🏷️ Nome do Projeto:</label>
+                                    <input type="text" id="projCreateNameInp" class="tr-input" placeholder="Ex: Controle de Gastos Flet, EcoEscola, Quiz Saúde..." value="${escapeHtml(projCreateName)}" autocomplete="off">
+                                </div>
+
+                                <div>
+                                    <label class="tr-field-label">👥 Formato da Equipe (escolha uma opção):</label>
+                                    <div class="proj-team-selector">
+                                        <button type="button" class="proj-team-opt ${projCreateTeamType === 'individual' ? 'active' : ''}" data-proj-team-type="individual">
+                                            <span class="opt-icon">👤</span>
+                                            <span class="opt-title">Individual</span>
+                                            <span class="opt-sub">1 integrante</span>
+                                        </button>
+                                        <button type="button" class="proj-team-opt ${projCreateTeamType === 'dupla' ? 'active' : ''}" data-proj-team-type="dupla">
+                                            <span class="opt-icon">👥</span>
+                                            <span class="opt-title">Em Dupla</span>
+                                            <span class="opt-sub">2 integrantes</span>
+                                        </button>
+                                        <button type="button" class="proj-team-opt ${projCreateTeamType === 'trio' ? 'active' : ''}" data-proj-team-type="trio">
+                                            <span class="opt-icon">👨‍👩‍👦</span>
+                                            <span class="opt-title">Em Trio</span>
+                                            <span class="opt-sub">3 integrantes</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div style="display:flex;flex-direction:column;gap:11px;background:rgba(0,0,0,0.24);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px;">
+                                    ${memberInputsHtml}
+                                </div>
+
+                                <div>
+                                    <label class="tr-field-label" for="projCreatePinInp">🔢 Crie um PIN de 4 Números (Senha do Projeto):</label>
+                                    <div style="display:flex;gap:8px;align-items:center;">
+                                        <input type="${projShowPin ? 'text' : 'password'}" id="projCreatePinInp" class="tr-input proj-pin-input" inputmode="numeric" maxlength="4" placeholder="0000" value="${escapeHtml(projCreatePin)}" autocomplete="off">
+                                        <button type="button" class="tr-btn-ghost" id="projTogglePinVisBtn" style="padding:11px 14px;white-space:nowrap;">
+                                            ${projShowPin ? '🙈 Ocultar' : '👁️ Ver PIN'}
+                                        </button>
+                                    </div>
+                                    <small style="display:block;font-size:0.76rem;color:#94a3b8;margin-top:6px;line-height:1.45;">
+                                        💡 Anote ou avise sua dupla/trio! Qualquer integrante que digitar o <strong>Nome do Projeto + este PIN de 4 números</strong> terá acesso para copiar, colar e editar o código e os prompts.
+                                    </small>
+                                </div>
+
+                                ${projAuthError ? `<div class="tr-auth-alert">⚠️ ${escapeHtml(projAuthError)}</div>` : ''}
+
+                                <button type="button" id="projCreateSubmitBtn" class="tr-btn-primary" style="width:100%;padding:13px 18px;font-size:0.94rem;margin-top:2px;">
+                                    🚀 Criar Projeto e Abrir Área de Código &amp; Prompts →
+                                </button>
+                            </div>
+                        ` : `
+                            <div style="display:flex;flex-direction:column;gap:15px;">
+                                <div>
+                                    <label class="tr-field-label" for="projLoginNameInp">🏷️ Nome do Projeto:</label>
+                                    <input type="text" id="projLoginNameInp" class="tr-input" list="projExistingNamesList" placeholder="Digite o nome do projeto cadastrado..." value="${escapeHtml(projLoginName)}" autocomplete="off">
+                                    <datalist id="projExistingNamesList">${datalistOpts}</datalist>
+                                </div>
+
+                                <div>
+                                    <label class="tr-field-label" for="projLoginPinInp">🔢 PIN de 4 Números do Projeto:</label>
+                                    <div style="display:flex;gap:8px;align-items:center;">
+                                        <input type="${projShowPin ? 'text' : 'password'}" id="projLoginPinInp" class="tr-input proj-pin-input" inputmode="numeric" maxlength="4" placeholder="0000" value="${escapeHtml(projLoginPin)}" autocomplete="off">
+                                        <button type="button" class="tr-btn-ghost" id="projTogglePinVisBtn" style="padding:11px 14px;white-space:nowrap;">
+                                            ${projShowPin ? '🙈 Ocultar' : '👁️ Ver PIN'}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                ${projAuthError ? `<div class="tr-auth-alert">⚠️ ${escapeHtml(projAuthError)}</div>` : ''}
+
+                                <button type="button" id="projLoginSubmitBtn" class="tr-btn-primary" style="width:100%;padding:13px 18px;font-size:0.94rem;margin-top:2px;">
+                                    🔓 Entrar no Projeto →
+                                </button>
+                            </div>
+                        `}
+                    </div>
+                `;
+
+                container.querySelectorAll('[data-proj-auth-mode]').forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        projAuthMode = btn.getAttribute('data-proj-auth-mode');
+                        projAuthError = '';
+                        renderProjetoView();
+                    });
+                });
+
+                container.querySelectorAll('[data-proj-team-type]').forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        projCreateTeamType = btn.getAttribute('data-proj-team-type');
+                        projAuthError = '';
+                        renderProjetoView();
+                    });
+                });
+
+                var cNameInp = document.getElementById('projCreateNameInp');
+                if (cNameInp) {
+                    cNameInp.addEventListener('input', function() { projCreateName = cNameInp.value; });
+                }
+
+                container.querySelectorAll('[data-proj-member-idx]').forEach(function(inp) {
+                    inp.addEventListener('input', function() {
+                        var idx = parseInt(inp.getAttribute('data-proj-member-idx'), 10);
+                        projCreateMembers[idx] = inp.value;
+                    });
+                });
+
+                var cPinInp = document.getElementById('projCreatePinInp');
+                if (cPinInp) {
+                    cPinInp.addEventListener('input', function() {
+                        cPinInp.value = cPinInp.value.replace(/\D/g, '').slice(0, 4);
+                        projCreatePin = cPinInp.value;
+                    });
+                }
+
+                var lNameInp = document.getElementById('projLoginNameInp');
+                if (lNameInp) {
+                    lNameInp.addEventListener('input', function() { projLoginName = lNameInp.value; });
+                }
+
+                var lPinInp = document.getElementById('projLoginPinInp');
+                if (lPinInp) {
+                    lPinInp.addEventListener('input', function() {
+                        lPinInp.value = lPinInp.value.replace(/\D/g, '').slice(0, 4);
+                        projLoginPin = lPinInp.value;
+                    });
+                }
+
+                var togglePinBtn = document.getElementById('projTogglePinVisBtn');
+                if (togglePinBtn) {
+                    togglePinBtn.addEventListener('click', function() {
+                        projShowPin = !projShowPin;
+                        renderProjetoView();
+                    });
+                }
+
+                var createBtn = document.getElementById('projCreateSubmitBtn');
+                if (createBtn) {
+                    createBtn.addEventListener('click', async function() {
+                        createBtn.disabled = true;
+                        createBtn.textContent = '⏳ Verificando na nuvem...';
+                        try {
+                            await Promise.race([
+                                window.TrilhandoClassroom.pullFromCloudAsync(true),
+                                new Promise(function(r) { setTimeout(r, 2500); })
+                            ]).catch(function() {});
+                        } catch (e) {}
+
+                        var count = projCreateTeamType === 'individual' ? 1 : (projCreateTeamType === 'trio' ? 3 : 2);
+                        var res = window.TrilhandoClassroom.createFinalProject({
+                            projectName: projCreateName,
+                            teamType: projCreateTeamType,
+                            members: projCreateMembers.slice(0, count),
+                            pin: projCreatePin
+                        });
+                        if (!res.ok) {
+                            projAuthError = res.error;
+                            renderProjetoView();
+                        } else {
+                            projAuthError = '';
+                            projCreatePin = '';
+                            projLoadedId = res.project.id;
+                            projDraftCode = res.project.code || '';
+                            projDraftPrompts = res.project.prompts || '';
+                            projIsDirty = false;
+                            projSaveBannerHtml = `<div class="tr-submit-success-box" style="margin-bottom:14px;"><h4>🎉 Projeto "${escapeHtml(res.project.projectName)}" criado com sucesso!</h4><p style="font-size:0.84rem;">Cole abaixo o seu código Python/Flet à esquerda e os prompts enviados à IA à direita, e clique em <strong>Salvar Código e Prompts na Nuvem</strong>!</p></div>`;
+                            renderProjetoView();
+                        }
+                    });
+                }
+
+                var loginBtn = document.getElementById('projLoginSubmitBtn');
+                if (loginBtn) {
+                    var doProjLogin = async function() {
+                        loginBtn.disabled = true;
+                        loginBtn.textContent = '⏳ Buscando projeto na nuvem...';
+                        try {
+                            await Promise.race([
+                                window.TrilhandoClassroom.pullFromCloudAsync(true),
+                                new Promise(function(r) { setTimeout(r, 2500); })
+                            ]).catch(function() {});
+                        } catch (e) {}
+
+                        var res = window.TrilhandoClassroom.loginFinalProject({
+                            projectName: projLoginName,
+                            pin: projLoginPin
+                        });
+                        if (!res.ok) {
+                            projAuthError = res.error;
+                            renderProjetoView();
+                        } else {
+                            projAuthError = '';
+                            projLoginPin = '';
+                            projLoadedId = res.project.id;
+                            projDraftCode = res.project.code || '';
+                            projDraftPrompts = res.project.prompts || '';
+                            projIsDirty = false;
+                            projSaveBannerHtml = '';
+                            renderProjetoView();
+                        }
+                    };
+                    loginBtn.addEventListener('click', doProjLogin);
+                    if (lPinInp) {
+                        lPinInp.addEventListener('keydown', function(e) {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                doProjLogin();
+                            }
+                        });
+                    }
+                }
+                return;
+            }
+
+            // 2. ÁREA INTERNA COMPARTILHADA DO PROJETO (CÓDIGO PYTHON À ESQUERDA + PROMPTS DA IA À DIREITA)
+            if (projLoadedId !== activeProj.id) {
+                projLoadedId = activeProj.id;
+                projDraftCode = activeProj.code || '';
+                projDraftPrompts = activeProj.prompts || '';
+                projIsDirty = false;
+            } else if (!projIsDirty) {
+                projDraftCode = activeProj.code || '';
+                projDraftPrompts = activeProj.prompts || '';
+            }
+
+            var membersChipsHtml = (activeProj.members || []).map(function(m) {
+                return `<span class="proj-member-chip">🎓 ${escapeHtml(m)}</span>`;
+            }).join(' ');
+
+            container.innerHTML = `
+                <div class="panel-box" style="padding:22px 24px;border-color:rgba(16,185,129,0.45);">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:16px;">
+                        <div>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <span class="tr-badge-cyan" style="border-color:#10b981;color:#6ee7b7;background:rgba(16,185,129,0.14);">
+                                    ${formatTeamTypeBadge(activeProj.teamType)}
+                                </span>
+                                <span style="font-size:0.78rem;color:#94a3b8;">
+                                    🕒 Último salvamento: <strong style="color:#cbd5e1;">${formatDate(activeProj.updatedAt)}</strong>
+                                    ${activeProj.lastEditedBy ? ' por ' + escapeHtml(activeProj.lastEditedBy) : ''}
+                                </span>
+                            </div>
+                            <h2 style="font-size:1.45rem;color:#fff;margin-top:6px;">🚀 ${escapeHtml(activeProj.projectName)}</h2>
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+                                ${membersChipsHtml}
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <button type="button" class="tr-btn-ghost" id="projSyncPullBtn" style="font-size:0.8rem;padding:8px 13px;border-color:rgba(0,229,255,0.35);color:#7dd3fc;">
+                                🔄 Atualizar da Nuvem
+                            </button>
+                            <button type="button" class="tr-btn-ghost" id="projLogoutSessionBtn" style="font-size:0.8rem;padding:8px 13px;border-color:rgba(239,68,68,0.4);color:#fca5a5;">
+                                🚪 Sair / Trocar Projeto
+                            </button>
+                        </div>
+                    </div>
+
+                    ${projSaveBannerHtml}
+
+                    <div class="tr-dual-code-grid">
+                        <div class="tr-dual-code-col">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                                <label class="tr-field-label" for="projWorkspaceCodeArea" style="margin:0;color:#6ee7b7;font-size:0.88rem;">
+                                    💻 Código Python / Flet do Projeto:
+                                </label>
+                                <button type="button" class="tr-btn-ghost" id="projCopyCodeBtn" style="font-size:0.76rem;padding:5px 11px;">
+                                    📋 Copiar Código
+                                </button>
+                            </div>
+                            <textarea id="projWorkspaceCodeArea" class="tr-code-textarea" rows="15" placeholder="# Cole ou edite aqui o código Python/Flet completo do aplicativo...\nimport flet as ft\n\ndef main(page: ft.Page):\n    ...">${escapeHtml(projDraftCode)}</textarea>
+                        </div>
+
+                        <div class="tr-dual-code-col">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                                <label class="tr-field-label" for="projWorkspacePromptsArea" style="margin:0;color:#fde68a;font-size:0.88rem;">
+                                    🤖 Prompts Enviados à IA (Antigravity / Chat IA):
+                                </label>
+                                <button type="button" class="tr-btn-ghost" id="projCopyPromptsBtn" style="font-size:0.76rem;padding:5px 11px;border-color:rgba(167,139,250,0.45);color:#e9d5ff;">
+                                    📋 Copiar Prompts
+                                </button>
+                            </div>
+                            <textarea id="projWorkspacePromptsArea" class="tr-code-textarea tr-prompts-textarea" rows="15" placeholder="# Cole aqui todos os prompts (pedidos e perguntas) que vocês mandaram para a IA construir, adaptar ou corrigir o projeto...\n\nPrompt 1:\n...\n\nPrompt 2:\n...">${escapeHtml(projDraftPrompts)}</textarea>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);">
+                        <span id="projDirtyHintSpan" style="font-size:0.82rem;color:${projIsDirty ? '#fcd34d' : '#94a3b8'};">
+                            ${projIsDirty ? '✏️ Você fez alterações — clique no botão ao lado para salvar na nuvem!' : '☁️ Todos os integrantes com o Nome do Projeto + PIN podem acessar e editar este espaço.'}
+                        </span>
+                        <button type="button" class="tr-btn-primary" id="projSaveWorkspaceBtn" style="padding:12px 24px;font-size:0.92rem;">
+                            💾 Salvar Código e Prompts na Nuvem
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            var wsCodeEl = document.getElementById('projWorkspaceCodeArea');
+            var wsPromptsEl = document.getElementById('projWorkspacePromptsArea');
+            var dirtySpan = document.getElementById('projDirtyHintSpan');
+
+            var markDirty = function() {
+                projIsDirty = true;
+                projSaveBannerHtml = '';
+                if (dirtySpan) {
+                    dirtySpan.style.color = '#fcd34d';
+                    dirtySpan.textContent = '✏️ Alterações não salvas — clique em "Salvar Código e Prompts na Nuvem"!';
+                }
+            };
+
+            if (wsCodeEl) {
+                wsCodeEl.addEventListener('input', function() {
+                    projDraftCode = wsCodeEl.value;
+                    markDirty();
+                });
+            }
+            if (wsPromptsEl) {
+                wsPromptsEl.addEventListener('input', function() {
+                    projDraftPrompts = wsPromptsEl.value;
+                    markDirty();
+                });
+            }
+
+            var copyCodeBtn = document.getElementById('projCopyCodeBtn');
+            if (copyCodeBtn) {
+                copyCodeBtn.addEventListener('click', function() {
+                    navigator.clipboard.writeText(wsCodeEl ? wsCodeEl.value : projDraftCode).then(function() {
+                        copyCodeBtn.textContent = '✅ Código Copiado!';
+                        setTimeout(function() { copyCodeBtn.textContent = '📋 Copiar Código'; }, 2000);
+                    });
+                });
+            }
+
+            var copyPromptsBtn = document.getElementById('projCopyPromptsBtn');
+            if (copyPromptsBtn) {
+                copyPromptsBtn.addEventListener('click', function() {
+                    navigator.clipboard.writeText(wsPromptsEl ? wsPromptsEl.value : projDraftPrompts).then(function() {
+                        copyPromptsBtn.textContent = '✅ Prompts Copiados!';
+                        setTimeout(function() { copyPromptsBtn.textContent = '📋 Copiar Prompts'; }, 2000);
+                    });
+                });
+            }
+
+            var pullBtn = document.getElementById('projSyncPullBtn');
+            if (pullBtn) {
+                pullBtn.addEventListener('click', async function() {
+                    if (projIsDirty && !window.confirm('Você tem alterações ainda não salvas na tela. Deseja carregar a versão da nuvem mesmo assim?')) {
+                        return;
+                    }
+                    pullBtn.textContent = '⏳ Atualizando...';
+                    await window.TrilhandoClassroom.pullFromCloudAsync(true);
+                    projIsDirty = false;
+                    var fresh = window.TrilhandoClassroom.getActiveProjectSession();
+                    if (fresh) {
+                        projDraftCode = fresh.code || '';
+                        projDraftPrompts = fresh.prompts || '';
+                    }
+                    projSaveBannerHtml = `<div class="tr-submit-success-box" style="margin-bottom:14px;padding:10px 16px;">✅ Versão mais recente sincronizada da nuvem!</div>`;
+                    renderProjetoView();
+                });
+            }
+
+            var logoutProjBtn = document.getElementById('projLogoutSessionBtn');
+            if (logoutProjBtn) {
+                logoutProjBtn.addEventListener('click', function() {
+                    if (projIsDirty && !window.confirm('Você tem alterações não salvas! Deseja sair do projeto sem salvar?')) {
+                        return;
+                    }
+                    projLoadedId = null;
+                    projIsDirty = false;
+                    projSaveBannerHtml = '';
+                    window.TrilhandoClassroom.logoutFinalProject();
+                    renderProjetoView();
+                });
+            }
+
+            var saveWsBtn = document.getElementById('projSaveWorkspaceBtn');
+            if (saveWsBtn) {
+                saveWsBtn.addEventListener('click', function() {
+                    var res = window.TrilhandoClassroom.updateFinalProjectContent({
+                        projectId: activeProj.id,
+                        code: wsCodeEl ? wsCodeEl.value : projDraftCode,
+                        prompts: wsPromptsEl ? wsPromptsEl.value : projDraftPrompts
+                    });
+                    if (!res.ok) {
+                        projSaveBannerHtml = `<div class="tr-auth-alert" style="margin-bottom:14px;">⚠️ ${escapeHtml(res.error)}</div>`;
+                    } else {
+                        projIsDirty = false;
+                        projDraftCode = res.project.code || '';
+                        projDraftPrompts = res.project.prompts || '';
+                        projSaveBannerHtml = `
+                            <div class="tr-submit-success-box" style="margin-bottom:14px;padding:12px 16px;">
+                                <h4>✅ Código e Prompts salvos na nuvem com sucesso!</h4>
+                                <p style="font-size:0.83rem;">Qualquer integrante do projeto <strong>${escapeHtml(res.project.projectName)}</strong> já pode ver a versão atualizada.</p>
+                            </div>
+                        `;
+                    }
+                    renderProjetoView();
+                });
+            }
+        }
+
+        // PAINEL DO PROFESSOR (ADM): ACESSO DIRETO SEM SENHA A TODOS OS PROJETOS, NOMES DOS INTEGRANTES, CÓDIGO E PROMPTS
+        function renderAdminProjectsDashboard(container) {
+            var allProjects = window.TrilhandoClassroom.getFinalProjects ? window.TrilhandoClassroom.getFinalProjects() : [];
+            var cohortsList = window.TrilhandoClassroom.getCohorts ? window.TrilhandoClassroom.getCohorts() : [];
+            var defaultCohortId = window.TrilhandoClassroom.DEFAULT_COHORT_ID || 'turma_2026_1';
+
+            var sortedProjects = allProjects.slice().sort(function(a, b) {
+                return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+            });
+
+            var filtered = sortedProjects.filter(function(p) {
+                var pCohort = p.cohortId || defaultCohortId;
+                if (admProjFilterCohort !== 'all' && pCohort !== admProjFilterCohort) return false;
+                if (admProjFilterType !== 'all' && p.teamType !== admProjFilterType) return false;
+                if (admProjSearch) {
+                    var q = admProjSearch.toLowerCase();
+                    var matchTitle = String(p.projectName || '').toLowerCase().indexOf(q) >= 0;
+                    var matchMembers = (p.members || []).some(function(m) {
+                        return String(m || '').toLowerCase().indexOf(q) >= 0;
+                    });
+                    if (!matchTitle && !matchMembers) return false;
+                }
+                return true;
+            });
+
+            var indivCount = allProjects.filter(function(p) { return p.teamType === 'individual'; }).length;
+            var duplaCount = allProjects.filter(function(p) { return p.teamType === 'dupla'; }).length;
+            var trioCount = allProjects.filter(function(p) { return p.teamType === 'trio'; }).length;
+
+            var rowsHtml = filtered.length === 0 ? `
+                <tr>
+                    <td colspan="6" style="text-align:center;padding:28px;color:var(--text-secondary);">
+                        Nenhum projeto encontrado neste filtro. Assim que os alunos criarem seus projetos na aba <strong>🚀 Entrega do Projeto</strong>, eles aparecerão aqui automaticamente!
+                    </td>
+                </tr>
+            ` : filtered.map(function(proj) {
+                var codeStr = String(proj.code || '').trim();
+                var promptsStr = String(proj.prompts || '').trim();
+                var codeLines = codeStr ? codeStr.split('\n').length : 0;
+                var membersHtml = (proj.members || []).map(function(m) {
+                    return `<span class="proj-member-chip" style="margin:2px 4px 2px 0;">🎓 ${escapeHtml(m)}</span>`;
+                }).join('');
+
+                return `
+                    <tr>
+                        <td>
+                            <strong style="color:#fff;font-size:0.94rem;">🚀 ${escapeHtml(proj.projectName)}</strong>
+                        </td>
+                        <td>
+                            <span class="tr-badge-cyan" style="font-size:0.72rem;">${formatTeamTypeBadge(proj.teamType)}</span>
+                        </td>
+                        <td style="max-width:340px;">
+                            ${membersHtml}
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                ${codeStr
+                                    ? `<span class="nb-feedback-pill nb-pill-correct" style="font-size:0.72rem;">💻 ${codeLines} linha(s)</span>`
+                                    : `<span class="tr-pending-badge" style="font-size:0.7rem;">⏳ Sem código</span>`
+                                }
+                                ${promptsStr
+                                    ? `<span class="tr-badge-cyan" style="border-color:rgba(167,139,250,0.45);color:#e9d5ff;background:rgba(139,92,246,0.16);font-size:0.7rem;">🤖 Prompts OK</span>`
+                                    : `<span class="tr-pending-badge" style="font-size:0.7rem;opacity:0.75;">⏳ Sem prompts</span>`
+                                }
+                            </div>
+                        </td>
+                        <td style="font-size:0.76rem;color:var(--text-secondary);">
+                            ${formatDate(proj.updatedAt)}
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <button type="button" class="tr-btn-primary" style="padding:6px 12px;font-size:0.76rem;" data-adm-inspect-proj="${proj.id}">
+                                    👁️ Abrir Código &amp; Prompts
+                                </button>
+                                <button type="button" class="tr-btn-ghost" style="padding:5px 9px;font-size:0.73rem;" data-adm-quick-copy-code="${proj.id}" title="Copiar Código Python">
+                                    📋 Código
+                                </button>
+                                <button type="button" class="tr-btn-ghost" style="padding:5px 9px;font-size:0.73rem;border-color:rgba(167,139,250,0.45);color:#e9d5ff;" data-adm-quick-copy-prompts="${proj.id}" title="Copiar Prompts da IA">
+                                    📋 Prompts
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="stats-grid" style="margin-bottom:16px;">
+                    <div class="stat-card">
+                        <span class="stat-label">🚀 Total de Projetos</span>
+                        <span class="stat-value" style="color:var(--cefet-cyan);">${allProjects.length}</span>
+                        <span class="stat-sub">Acesso direto sem senha</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">👤 Individuais</span>
+                        <span class="stat-value">${indivCount}</span>
+                        <span class="stat-sub">1 integrante</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">👥 Duplas</span>
+                        <span class="stat-value" style="color:#10b981;">${duplaCount}</span>
+                        <span class="stat-sub">2 integrantes</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">👨‍👩‍👦 Trios</span>
+                        <span class="stat-value" style="color:#a78bfa;">${trioCount}</span>
+                        <span class="stat-sub">3 integrantes</span>
+                    </div>
+                </div>
+
+                <div class="panel-box" style="border-color:rgba(0,229,255,0.4);padding:20px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+                        <div>
+                            <span class="tr-badge-cyan">🛡️ PAINEL DO PROFESSOR • COLETA PARA FEIRA &amp; ARTIGO</span>
+                            <h3 style="margin-top:6px;font-size:1.25rem;">Projetos Entregues (Código Python/Flet + Prompts da IA)</h3>
+                            <p style="font-size:0.82rem;color:var(--text-secondary);">
+                                Visualize sem precisar de PIN todos os projetos, integrantes, códigos e prompts enviados pelos alunos.
+                            </p>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="tr-btn-ghost" id="admProjSyncNowBtn" style="font-size:0.8rem;padding:8px 13px;">
+                                🔄 Atualizar Nuvem
+                            </button>
+                            <button type="button" class="tr-btn-primary" id="admExportProjectsOnlyBtn" style="font-size:0.8rem;padding:8px 14px;">
+                                📥 Baixar Todos os Projetos (JSON p/ Artigo)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="adm-filter-toolbar">
+                        <div>
+                            <label class="tr-field-label" for="admProjCohortSel">🏫 Turma:</label>
+                            <select id="admProjCohortSel" class="tr-input" style="background:#0f172a;color:#6ee7b7;border-color:rgba(16,185,129,0.4);font-weight:700;padding:7px 10px;font-size:0.82rem;">
+                                <option value="all" ${admProjFilterCohort === 'all' ? 'selected' : ''}>🌎 Todas as Turmas (${allProjects.length})</option>
+                                ${cohortsList.map(function(c) {
+                                    var cnt = allProjects.filter(function(p) { return (p.cohortId || defaultCohortId) === c.id; }).length;
+                                    return `<option value="${c.id}" ${admProjFilterCohort === c.id ? 'selected' : ''}>🏫 ${escapeHtml(c.shortName || c.name)} (${cnt})</option>`;
+                                }).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="tr-field-label" for="admProjTypeSel">👥 Formato:</label>
+                            <select id="admProjTypeSel" class="tr-input" style="background:#0f172a;color:#fff;padding:7px 10px;font-size:0.82rem;">
+                                <option value="all" ${admProjFilterType === 'all' ? 'selected' : ''}>Todos (${allProjects.length})</option>
+                                <option value="individual" ${admProjFilterType === 'individual' ? 'selected' : ''}>👤 Individual (${indivCount})</option>
+                                <option value="dupla" ${admProjFilterType === 'dupla' ? 'selected' : ''}>👥 Dupla (${duplaCount})</option>
+                                <option value="trio" ${admProjFilterType === 'trio' ? 'selected' : ''}>👨‍👩‍👦 Trio (${trioCount})</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="tr-field-label" for="admProjSearchInp">🔎 Buscar Projeto ou Integrante:</label>
+                            <input type="text" id="admProjSearchInp" class="tr-input" style="padding:7px 10px;font-size:0.82rem;" placeholder="Digite o nome do projeto ou aluno..." value="${escapeHtml(admProjSearch)}">
+                        </div>
+                    </div>
+
+                    <div style="overflow-x:auto;">
+                        <table class="cls-table">
+                            <thead>
+                                <tr>
+                                    <th>Nome do Projeto</th>
+                                    <th>Formato</th>
+                                    <th>Integrantes (Nomes Completos)</th>
+                                    <th>Conteúdo</th>
+                                    <th>Atualizado</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            var syncBtn = document.getElementById('admProjSyncNowBtn');
+            if (syncBtn) {
+                syncBtn.addEventListener('click', async function() {
+                    syncBtn.textContent = '⏳ Sincronizando...';
+                    await window.TrilhandoClassroom.pullFromCloudAsync();
+                    renderProjetoView();
+                });
+            }
+
+            var expProjsBtn = document.getElementById('admExportProjectsOnlyBtn');
+            if (expProjsBtn) {
+                expProjsBtn.addEventListener('click', function() {
+                    var cleanExport = allProjects.map(function(p) {
+                        return {
+                            id: p.id,
+                            projectName: p.projectName,
+                            teamType: p.teamType,
+                            members: p.members,
+                            cohortId: p.cohortId,
+                            code: p.code || '',
+                            prompts: p.prompts || '',
+                            createdAt: p.createdAt,
+                            updatedAt: p.updatedAt
+                        };
+                    });
+                    var blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), totalProjects: cleanExport.length, projects: cleanExport }, null, 2)], { type: 'application/json' });
+                    var a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = 'projetos_finais_trilhando_artigo.json';
+                    a.click();
+                });
+            }
+
+            var cohortSel = document.getElementById('admProjCohortSel');
+            if (cohortSel) {
+                cohortSel.addEventListener('change', function() {
+                    admProjFilterCohort = cohortSel.value;
+                    renderProjetoView();
+                });
+            }
+
+            var typeSel = document.getElementById('admProjTypeSel');
+            if (typeSel) {
+                typeSel.addEventListener('change', function() {
+                    admProjFilterType = typeSel.value;
+                    renderProjetoView();
+                });
+            }
+
+            var searchInp = document.getElementById('admProjSearchInp');
+            if (searchInp) {
+                searchInp.addEventListener('input', function() {
+                    admProjSearch = searchInp.value;
+                    renderProjetoView();
+                    var el = document.getElementById('admProjSearchInp');
+                    if (el) {
+                        el.focus();
+                        el.setSelectionRange(el.value.length, el.value.length);
+                    }
+                });
+            }
+
+            container.querySelectorAll('[data-adm-inspect-proj]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    openAdminProjectInspectModal(btn.getAttribute('data-adm-inspect-proj'));
+                });
+            });
+
+            container.querySelectorAll('[data-adm-quick-copy-code]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var pid = btn.getAttribute('data-adm-quick-copy-code');
+                    var proj = allProjects.find(function(x) { return x.id === pid; });
+                    if (!proj) return;
+                    navigator.clipboard.writeText(proj.code || '').then(function() {
+                        btn.textContent = '✅ Copiado!';
+                        setTimeout(function() { btn.textContent = '📋 Código'; }, 1800);
+                    });
+                });
+            });
+
+            container.querySelectorAll('[data-adm-quick-copy-prompts]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var pid = btn.getAttribute('data-adm-quick-copy-prompts');
+                    var proj = allProjects.find(function(x) { return x.id === pid; });
+                    if (!proj) return;
+                    navigator.clipboard.writeText(proj.prompts || '').then(function() {
+                        btn.textContent = '✅ Copiado!';
+                        setTimeout(function() { btn.textContent = '📋 Prompts'; }, 1800);
+                    });
+                });
+            });
+        }
+
+        function openAdminProjectInspectModal(projectId) {
+            var allProjects = window.TrilhandoClassroom.getFinalProjects ? window.TrilhandoClassroom.getFinalProjects() : [];
+            var proj = allProjects.find(function(p) { return p.id === projectId; });
+            if (!proj) return;
+
+            var modal = document.getElementById('adminInspectModal');
+            var content = document.getElementById('adminInspectModalContent');
+            if (!modal || !content) return;
+
+            var membersBadges = (proj.members || []).map(function(m) {
+                return `<span class="proj-member-chip">🎓 ${escapeHtml(m)}</span>`;
+            }).join(' ');
+
+            content.innerHTML = `
+                <div class="tr-hw-modal-top">
+                    <div>
+                        <span class="tr-badge-cyan">🛡️ PROJETO FINAL • ${formatTeamTypeBadge(proj.teamType).toUpperCase()}</span>
+                        <h2>🚀 ${escapeHtml(proj.projectName)}</h2>
+                        <p>Criado em ${formatDate(proj.createdAt)} • Última edição em <strong>${formatDate(proj.updatedAt)}</strong></p>
+                    </div>
+                    <button type="button" class="tr-modal-close-btn" id="closeAdmProjModalBtn">✕</button>
+                </div>
+
+                <div class="tr-hw-modal-body">
+                    <div style="background:rgba(0,229,255,0.06);border:1px solid rgba(0,229,255,0.28);border-radius:14px;padding:12px 16px;">
+                        <div style="font-size:0.78rem;font-weight:800;color:var(--cefet-cyan);text-transform:uppercase;margin-bottom:8px;">
+                            👥 Integrantes Cadastrados no Projeto:
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                            ${membersBadges}
+                        </div>
+                    </div>
+
+                    <div class="tr-dual-code-grid">
+                        <div class="tr-dual-code-col">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                                <h4 style="font-size:0.92rem;color:#6ee7b7;margin:0;">💻 Código Python / Flet do Projeto:</h4>
+                                <button type="button" class="tr-btn-ghost" id="admModalCopyProjCodeBtn" style="font-size:0.76rem;padding:5px 11px;">
+                                    📋 Copiar Código
+                                </button>
+                            </div>
+                            <pre class="nb-q-code" style="max-height:340px;overflow-y:auto;margin:0;flex:1;"><code>${escapeHtml(proj.code || '(Nenhum código salvo ainda)')}</code></pre>
+                        </div>
+
+                        <div class="tr-dual-code-col">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                                <h4 style="font-size:0.92rem;color:#fde68a;margin:0;">🤖 Prompts Usados na IA (Artigo):</h4>
+                                <button type="button" class="tr-btn-ghost" id="admModalCopyProjPromptsBtn" style="font-size:0.76rem;padding:5px 11px;border-color:rgba(167,139,250,0.45);color:#e9d5ff;">
+                                    📋 Copiar Prompts
+                                </button>
+                            </div>
+                            <pre class="nb-q-code" style="max-height:340px;overflow-y:auto;margin:0;flex:1;border-color:rgba(167,139,250,0.45);color:#fde68a;"><code>${escapeHtml(proj.prompts || '(Nenhum prompt salvo ainda)')}</code></pre>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 14px;">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <span style="font-size:0.8rem;color:#cbd5e1;">🔑 Equipe esqueceu o PIN?</span>
+                            <input type="text" id="admResetProjPinInp" class="tr-input" inputmode="numeric" maxlength="4" placeholder="Novo PIN (4 dígitos)" style="width:155px;padding:6px 10px;font-size:0.8rem;">
+                            <button type="button" class="tr-btn-ghost" id="admResetProjPinBtn" style="font-size:0.76rem;padding:6px 12px;">
+                                Redefinir PIN
+                            </button>
+                            <span id="admResetProjPinMsg" style="font-size:0.78rem;color:#6ee7b7;"></span>
+                        </div>
+                        <button type="button" class="delete-student-btn" id="admDeleteProjBtn">
+                            🗑️ Excluir Projeto
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tr-hw-modal-footer">
+                    <span style="font-size:0.8rem;color:#94a3b8;">🛡️ Visualização direta do Professor (sem necessidade de PIN).</span>
+                    <button type="button" class="tr-btn-primary" id="closeAdmProjModalFooterBtn">Fechar</button>
+                </div>
+            `;
+
+            modal.classList.add('active');
+
+            var closeFn = function() { modal.classList.remove('active'); };
+            document.getElementById('closeAdmProjModalBtn').addEventListener('click', closeFn);
+            document.getElementById('closeAdmProjModalFooterBtn').addEventListener('click', closeFn);
+
+            document.getElementById('admModalCopyProjCodeBtn').addEventListener('click', function() {
+                var btn = this;
+                navigator.clipboard.writeText(proj.code || '').then(function() {
+                    btn.textContent = '✅ Código Copiado!';
+                    setTimeout(function() { btn.textContent = '📋 Copiar Código'; }, 2000);
+                });
+            });
+
+            document.getElementById('admModalCopyProjPromptsBtn').addEventListener('click', function() {
+                var btn = this;
+                navigator.clipboard.writeText(proj.prompts || '').then(function() {
+                    btn.textContent = '✅ Prompts Copiados!';
+                    setTimeout(function() { btn.textContent = '📋 Copiar Prompts'; }, 2000);
+                });
+            });
+
+            var pinInp = document.getElementById('admResetProjPinInp');
+            if (pinInp) {
+                pinInp.addEventListener('input', function() {
+                    pinInp.value = pinInp.value.replace(/\D/g, '').slice(0, 4);
+                });
+            }
+
+            document.getElementById('admResetProjPinBtn').addEventListener('click', function() {
+                var newPin = pinInp ? pinInp.value : '';
+                var msgEl = document.getElementById('admResetProjPinMsg');
+                var r = window.TrilhandoClassroom.resetFinalProjectPinByAdmin(proj.id, newPin);
+                if (!r.ok) {
+                    if (msgEl) { msgEl.style.color = '#fca5a5'; msgEl.textContent = r.error; }
+                } else {
+                    if (pinInp) pinInp.value = '';
+                    if (msgEl) { msgEl.style.color = '#6ee7b7'; msgEl.textContent = '✅ Novo PIN (' + newPin + ') salvo!'; }
+                }
+            });
+
+            document.getElementById('admDeleteProjBtn').addEventListener('click', function() {
+                if (window.confirm('Deseja realmente excluir o projeto "' + proj.projectName + '"?')) {
+                    window.TrilhandoClassroom.deleteFinalProjectByAdmin(proj.id);
+                    modal.classList.remove('active');
+                    renderAllViews();
+                }
+            });
         }
 
         // Render Tab 4: Tarefas de Casa — Limpo e Direto (Nielsen H8)
@@ -2804,14 +3798,27 @@ media = (n1 + n2) / <span class="s">2</span>
 
                         <details style="margin-top:16px;background:rgba(15,23,42,0.9);border:1px solid rgba(0,229,255,0.25);border-radius:12px;padding:12px 16px;">
                             <summary style="cursor:pointer;font-weight:800;color:var(--cefet-cyan);font-size:0.88rem;">
-                                🔍 Abrir Correção Comentada das 5 Questões + Seu Código Prático
+                                🔍 Abrir Correção Comentada das 5 Questões + ${(hw.practicalTask && hw.practicalTask.hasPromptsField) || sub.studentPrompts ? 'Seu Código &amp; Prompts' : 'Seu Código Prático'}
                             </summary>
                             <div style="margin-top:14px;">
                                 <h4 style="font-size:0.9rem;color:#fff;margin-bottom:10px;">📋 Gabarito Comentado da sua Atividade:</h4>
                                 ${questionsReviewHtml}
 
-                                <h4 style="font-size:0.9rem;color:#c4b5fd;margin:16px 0 8px;">💻 Seu Código Python Enviado (Parte Prática — Sem nota automática, revisado em aula):</h4>
-                                <pre class="nb-q-code"><code>${escapeHtml(sub.practicalCode)}</code></pre>
+                                ${((hw.practicalTask && hw.practicalTask.hasPromptsField) || sub.studentPrompts) ? `
+                                    <div class="tr-dual-code-grid" style="margin-top:16px;">
+                                        <div class="tr-dual-code-col">
+                                            <h4 style="font-size:0.9rem;color:#c4b5fd;margin:0 0 8px;">💻 Seu Código Python Enviado:</h4>
+                                            <pre class="nb-q-code" style="margin:0;"><code>${escapeHtml(sub.practicalCode || '(Nenhum código enviado)')}</code></pre>
+                                        </div>
+                                        <div class="tr-dual-code-col">
+                                            <h4 style="font-size:0.9rem;color:#fde68a;margin:0 0 8px;">🤖 Seus Prompts Enviados à IA:</h4>
+                                            <pre class="nb-q-code" style="margin:0;border-color:rgba(167,139,250,0.45);color:#fde68a;"><code>${escapeHtml(sub.studentPrompts || '(Nenhum prompt registrado)')}</code></pre>
+                                        </div>
+                                    </div>
+                                ` : `
+                                    <h4 style="font-size:0.9rem;color:#c4b5fd;margin:16px 0 8px;">💻 Seu Código Python Enviado (Parte Prática — Sem nota automática, revisado em aula):</h4>
+                                    <pre class="nb-q-code"><code>${escapeHtml(sub.practicalCode)}</code></pre>
+                                `}
                                 ${sub.studentComment ? `<p style="font-size:0.82rem;color:#cbd5e1;margin-top:8px;"><strong>Seu comentário:</strong> "${escapeHtml(sub.studentComment)}"</p>` : ''}
                             </div>
                         </details>
@@ -4676,6 +5683,11 @@ media = (n1 + n2) / <span class="s">2</span>
                         <span class="stat-value" style="color:#a78bfa;">${totalChResCount}</span>
                         <span class="stat-sub">${solvedChResCount} aceita(s) • Ver códigos dos alunos →</span>
                     </div>
+                    <div class="stat-card clickable-stat" id="admKpiProjectsCard" title="Clique para ver todos os Projetos Finais e Prompts sem senha">
+                        <span class="stat-label">🚀 Projetos Finais</span>
+                        <span class="stat-value" style="color:#34d399;">${window.TrilhandoClassroom.getFinalProjects ? window.TrilhandoClassroom.getFinalProjects().length : 0}</span>
+                        <span class="stat-sub">Ver códigos, integrantes &amp; prompts →</span>
+                    </div>
                     <div class="stat-card">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
                             <span class="stat-label">☁️ Status da Nuvem</span>
@@ -4835,10 +5847,12 @@ media = (n1 + n2) / <span class="s">2</span>
             var kpiAtt = document.getElementById('admKpiAttendanceCard');
             var kpiSubs = document.getElementById('admKpiSubsCard');
             var kpiCh = document.getElementById('admKpiChallengesCard');
+            var kpiProjs = document.getElementById('admKpiProjectsCard');
             if (kpiStu) kpiStu.addEventListener('click', function() { switchTab('admin-chamada'); });
             if (kpiAtt) kpiAtt.addEventListener('click', function() { switchTab('admin-chamada'); });
             if (kpiSubs) kpiSubs.addEventListener('click', function() { switchTab('admin-correcoes'); });
             if (kpiCh) kpiCh.addEventListener('click', function() { switchTab('desafios'); });
+            if (kpiProjs) kpiProjs.addEventListener('click', function() { switchTab('projeto'); });
 
             container.querySelectorAll('[data-adm-toggle-lesson]').forEach(function(btn) {
                 btn.addEventListener('click', function() {
@@ -4940,6 +5954,7 @@ media = (n1 + n2) / <span class="s">2</span>
                     var data = {
                         users: window.TrilhandoClassroom.getUsers(),
                         submissions: window.TrilhandoClassroom.getSubmissions(),
+                        finalProjects: window.TrilhandoClassroom.getFinalProjects ? window.TrilhandoClassroom.getFinalProjects() : [],
                         attendance: window.TrilhandoClassroom.getAttendance(),
                         challenges: window.TrilhandoClassroom.getAllChallengesProgress(),
                         exportedAt: new Date().toISOString()
@@ -4963,6 +5978,9 @@ media = (n1 + n2) / <span class="s">2</span>
                             var parsed = JSON.parse(evt.target.result);
                             if (Array.isArray(parsed.users)) window.TrilhandoClassroom.saveUsers(parsed.users);
                             if (Array.isArray(parsed.submissions)) window.TrilhandoClassroom.saveSubmissions(parsed.submissions);
+                            if (Array.isArray(parsed.finalProjects) && window.TrilhandoClassroom.saveFinalProjects) {
+                                window.TrilhandoClassroom.saveFinalProjects(parsed.finalProjects, false);
+                            }
                             if (parsed.attendance && typeof parsed.attendance === 'object') window.TrilhandoClassroom.saveAttendance(parsed.attendance);
                             if (parsed.challenges && typeof parsed.challenges === 'object' && window.TrilhandoClassroom.saveAllChallengesProgress) {
                                 window.TrilhandoClassroom.saveAllChallengesProgress(parsed.challenges);
@@ -5465,10 +6483,13 @@ media = (n1 + n2) / <span class="s">2</span>
                         <td><span style="color:#10b981;font-weight:700;">✅ ${sub.correctCount}</span> / <span style="color:#f87171;">❌ ${sub.wrongCount}</span></td>
                         <td><strong style="color:var(--cefet-cyan);">${sub.grade10} / 10</strong></td>
                         <td>
-                            ${sub.codeReviewed
-                                ? '<span class="nb-feedback-pill nb-pill-correct">✅ Revisado</span>'
-                                : '<span class="tr-pending-badge">⏳ Pendente</span>'
-                            }
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                                ${sub.codeReviewed
+                                    ? '<span class="nb-feedback-pill nb-pill-correct">✅ Revisado</span>'
+                                    : '<span class="tr-pending-badge">⏳ Pendente</span>'
+                                }
+                                ${sub.studentPrompts ? '<span class="tr-badge-cyan" style="border-color:rgba(167,139,250,0.45);color:#e9d5ff;background:rgba(139,92,246,0.16);font-size:0.66rem;padding:2px 7px;" title="Prompts de IA enviados pelo aluno">🤖 Prompts</span>' : ''}
+                            </div>
                         </td>
                         <td style="font-size:0.76rem;color:var(--text-secondary);">${formatDate(sub.submittedAt)}</td>
                         <td>
@@ -5820,12 +6841,31 @@ media = (n1 + n2) / <span class="s">2</span>
                     </div>
 
                     <div>
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                            <h4 style="font-size:0.92rem;color:#c4b5fd;">💻 Código Prático Enviado pelo Aluno:</h4>
-                            <button type="button" class="tr-btn-ghost" id="copyStudentCodeBtn" style="font-size:0.76rem;padding:5px 10px;">📋 Copiar Código</button>
-                        </div>
-                        <pre class="nb-q-code" style="max-height:240px;overflow-y:auto;"><code>${escapeHtml(sub.practicalCode || '(Nenhum código prático enviado)')}</code></pre>
-                        ${sub.studentComment ? `<p style="font-size:0.83rem;color:#fde68a;margin-top:6px;">💬 <strong>Comentário do Aluno:</strong> "${escapeHtml(sub.studentComment)}"</p>` : ''}
+                        ${((hw.practicalTask && hw.practicalTask.hasPromptsField) || sub.studentPrompts) ? `
+                            <div class="tr-dual-code-grid">
+                                <div class="tr-dual-code-col">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+                                        <h4 style="font-size:0.92rem;color:#c4b5fd;margin:0;">💻 Código Prático do Aluno:</h4>
+                                        <button type="button" class="tr-btn-ghost" id="copyStudentCodeBtn" style="font-size:0.76rem;padding:5px 10px;">📋 Copiar Código</button>
+                                    </div>
+                                    <pre class="nb-q-code" style="max-height:260px;overflow-y:auto;margin:0;flex:1;"><code>${escapeHtml(sub.practicalCode || '(Nenhum código prático enviado)')}</code></pre>
+                                </div>
+                                <div class="tr-dual-code-col">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+                                        <h4 style="font-size:0.92rem;color:#fde68a;margin:0;">🤖 Prompts Usados na IA (Artigo):</h4>
+                                        <button type="button" class="tr-btn-ghost" id="copyStudentPromptsBtn" style="font-size:0.76rem;padding:5px 10px;border-color:rgba(167,139,250,0.45);color:#e9d5ff;">📋 Copiar Prompts</button>
+                                    </div>
+                                    <pre class="nb-q-code" style="max-height:260px;overflow-y:auto;margin:0;flex:1;border-color:rgba(167,139,250,0.45);color:#fde68a;"><code>${escapeHtml(sub.studentPrompts || '(Nenhum prompt enviado ainda)')}</code></pre>
+                                </div>
+                            </div>
+                        ` : `
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                                <h4 style="font-size:0.92rem;color:#c4b5fd;">💻 Código Prático Enviado pelo Aluno:</h4>
+                                <button type="button" class="tr-btn-ghost" id="copyStudentCodeBtn" style="font-size:0.76rem;padding:5px 10px;">📋 Copiar Código</button>
+                            </div>
+                            <pre class="nb-q-code" style="max-height:240px;overflow-y:auto;"><code>${escapeHtml(sub.practicalCode || '(Nenhum código prático enviado)')}</code></pre>
+                        `}
+                        ${sub.studentComment ? `<p style="font-size:0.83rem;color:#fde68a;margin-top:8px;">💬 <strong>Comentário do Aluno:</strong> "${escapeHtml(sub.studentComment)}"</p>` : ''}
                     </div>
 
                     <div style="background:rgba(37,99,235,0.1);border:1px solid rgba(0,229,255,0.3);border-radius:14px;padding:14px;">
@@ -5856,6 +6896,17 @@ media = (n1 + n2) / <span class="s">2</span>
                     setTimeout(function() { btn.textContent = '📋 Copiar Código'; }, 2000);
                 });
             });
+
+            var copyPromptsBtn = document.getElementById('copyStudentPromptsBtn');
+            if (copyPromptsBtn) {
+                copyPromptsBtn.addEventListener('click', function() {
+                    var btn = this;
+                    navigator.clipboard.writeText(sub.studentPrompts || '').then(function() {
+                        btn.textContent = '✅ Copiado!';
+                        setTimeout(function() { btn.textContent = '📋 Copiar Prompts'; }, 2000);
+                    });
+                });
+            }
 
             document.getElementById('saveAdminFeedbackBtn').addEventListener('click', function() {
                 var fb = document.getElementById('admFeedbackInput').value;
@@ -6149,6 +7200,9 @@ media = (n1 + n2) / <span class="s">2</span>
 
             renderNavbarUser();
             renderAulasView();
+            if (!isBackgroundSync || !isUserTypingInside('projetoViewContainer')) {
+                renderProjetoView();
+            }
             if (!isBackgroundSync || !isUserTypingInside('desafiosViewContainer')) {
                 renderDesafiosView();
             }
@@ -6366,9 +7420,9 @@ media = (n1 + n2) / <span class="s">2</span>
             window.addEventListener('trilhando:lessonschange', function() { renderAllViews(true); });
             window.addEventListener('trilhando:quizzeschange', function() { renderAllViews(true); });
 
-            // Check URL hash (#desafios, #ranking, #chat-ia, #tarefas, #notas, #admin, #admin-chamada, #admin-correcoes)
+            // Check URL hash (#projeto, #desafios, #ranking, #chat-ia, #tarefas, #notas, #admin, #admin-chamada, #admin-correcoes)
             var hash = window.location.hash.replace('#', '');
-            var validTabs = ['aulas', 'desafios', 'ranking', 'chat-ia', 'tarefas', 'notas', 'admin', 'admin-chamada', 'admin-correcoes'];
+            var validTabs = ['aulas', 'projeto', 'desafios', 'ranking', 'chat-ia', 'tarefas', 'notas', 'admin', 'admin-chamada', 'admin-correcoes'];
             if (validTabs.indexOf(hash) >= 0) {
                 switchTab(hash);
             } else {

@@ -1215,7 +1215,7 @@ body {
     border: 1.5px solid rgba(0, 229, 255, 0.4);
     border-radius: 22px;
     width: 100%;
-    max-width: 920px;
+    max-width: 1020px;
     max-height: 90vh;
     display: flex;
     flex-direction: column;
@@ -1579,6 +1579,33 @@ body {
     resize: vertical;
 }
 
+.tr-prompts-textarea {
+    border-color: rgba(167, 139, 250, 0.45);
+    color: #fde68a;
+}
+
+.tr-prompts-textarea:focus {
+    border-color: #c084fc;
+    box-shadow: 0 0 12px rgba(192, 132, 252, 0.35);
+}
+
+.tr-dual-code-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+}
+
+.tr-dual-code-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tr-dual-code-col .tr-code-textarea {
+    flex: 1;
+}
+
 .tr-submit-success-box {
     background: rgba(16, 185, 129, 0.16);
     border: 1.5px solid #10b981;
@@ -1604,6 +1631,7 @@ body {
     .nb-quiz-options-grid,
     .tr-hw-opts-list,
     .tr-prac-grid,
+    .tr-dual-code-grid,
     .tr-auth-form-row {
         grid-template-columns: 1fr !important;
     }
