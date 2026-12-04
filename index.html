@@ -2388,8 +2388,30 @@ media = (n1 + n2) / <span class="s">2</span>
                     <span class="user-chip ${isAdm ? 'admin-chip' : ''}" title="${escapeHtml(user.fullName)}">
                         ${isAdm ? '🛡️ Prof.' : '🎓'} <strong>${escapeHtml(firstName)}</strong>
                     </span>
+                    <button type="button" class="tr-btn-ghost" id="portalManualSyncBtn" style="padding:6px 10px;font-size:0.78rem;border-color:rgba(0,229,255,0.35);color:#7dd3fc;" title="Sincronizar dados mais recentes da nuvem">🔄 Sincronizar</button>
                     <button type="button" class="tr-btn-ghost" id="portalLogoutBtn" style="padding:6px 12px;font-size:0.78rem;">Sair</button>
                 `;
+                var manualSyncBtn = document.getElementById('portalManualSyncBtn');
+                if (manualSyncBtn) {
+                    manualSyncBtn.addEventListener('click', async function() {
+                        if (manualSyncBtn.disabled) return;
+                        manualSyncBtn.disabled = true;
+                        manualSyncBtn.textContent = '⏳...';
+                        var ok = false;
+                        try {
+                            ok = await window.TrilhandoClassroom.pullFromCloudAsync(false, { force: true });
+                        } catch (e) {}
+                        renderAllViews();
+                        var refreshedBtn = document.getElementById('portalManualSyncBtn');
+                        if (refreshedBtn) {
+                            refreshedBtn.textContent = ok ? '✅ Atualizado!' : '⚠️ Offline';
+                            setTimeout(function() {
+                                var b = document.getElementById('portalManualSyncBtn');
+                                if (b) b.textContent = '🔄 Sincronizar';
+                            }, 1800);
+                        }
+                    });
+                }
                 var rankChip = document.getElementById('navRankChipBtn');
                 if (rankChip) {
                     rankChip.addEventListener('click', function() {
@@ -3032,7 +3054,7 @@ media = (n1 + n2) / <span class="s">2</span>
                         return;
                     }
                     pullBtn.textContent = '⏳ Atualizando...';
-                    await window.TrilhandoClassroom.pullFromCloudAsync(true);
+                    await window.TrilhandoClassroom.pullFromCloudAsync(true, { force: true });
                     projIsDirty = false;
                     var fresh = window.TrilhandoClassroom.getActiveProjectSession();
                     if (fresh) {
@@ -3263,7 +3285,7 @@ media = (n1 + n2) / <span class="s">2</span>
             if (syncBtn) {
                 syncBtn.addEventListener('click', async function() {
                     syncBtn.textContent = '⏳ Sincronizando...';
-                    await window.TrilhandoClassroom.pullFromCloudAsync();
+                    await window.TrilhandoClassroom.pullFromCloudAsync(false, { force: true });
                     renderProjetoView();
                 });
             }
@@ -5696,7 +5718,7 @@ media = (n1 + n2) / <span class="s">2</span>
                         <span class="stat-value" style="font-size:1.25rem;color:${cloudCfg.enabled ? '#10b981' : '#fbbf24'};margin-top:4px;">
                             ${cloudCfg.enabled ? '✅ Online (Supabase)' : '💾 Modo Local'}
                         </span>
-                        <span class="stat-sub">Sincronização automática</span>
+                        <span class="stat-sub">Sincronização sob demanda (cota protegida)</span>
                     </div>
                 </div>
 
@@ -5838,7 +5860,7 @@ media = (n1 + n2) / <span class="s">2</span>
                 refreshBtn.addEventListener('click', async function(e) {
                     e.stopPropagation();
                     refreshBtn.textContent = '⏳...';
-                    await window.TrilhandoClassroom.pullFromCloudAsync();
+                    await window.TrilhandoClassroom.pullFromCloudAsync(false, { force: true });
                     renderAllViews();
                 });
             }
@@ -5942,7 +5964,6 @@ media = (n1 + n2) / <span class="s">2</span>
                     var key = document.getElementById('admSupabaseKey').value;
                     window.TrilhandoClassroom.saveCloudConfig(url, key, Boolean(url && key));
                     await window.TrilhandoClassroom.syncToCloudAsync();
-                    await window.TrilhandoClassroom.pullFromCloudAsync();
                     alert('Configuração de nuvem salva!');
                     renderAllViews();
                 });

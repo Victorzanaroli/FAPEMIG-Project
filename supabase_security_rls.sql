@@ -1,8 +1,20 @@
 -- ============================================================================
 -- TRILHANDO O CAMINHO DO CÓDIGO (CEFET-MG & FAPEMIG)
--- Regras de Segurança (RLS + Trigger de Higienização) para o Supabase
--- Execute este script no SQL Editor do painel do Supabase
+-- Estrutura da Tabela + Regras de Segurança (RLS + Trigger) para o Supabase
+-- Execute este script no SQL Editor do painel do Supabase (serve também p/ migrar p/ novo projeto)
 -- ============================================================================
+
+-- 0. Cria a tabela oficial caso esteja configurando um projeto Supabase novo do zero
+CREATE TABLE IF NOT EXISTS public.trilhando_sync (
+    id TEXT PRIMARY KEY,
+    users_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+    submissions_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+INSERT INTO public.trilhando_sync (id, users_json, submissions_json, updated_at)
+VALUES ('main_state', '[]'::jsonb, '[]'::jsonb, now())
+ON CONFLICT (id) DO NOTHING;
 
 -- 1. Ativa Row Level Security (RLS) na tabela trilhando_sync
 ALTER TABLE public.trilhando_sync ENABLE ROW LEVEL SECURITY;

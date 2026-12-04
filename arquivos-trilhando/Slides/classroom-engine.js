@@ -24,6 +24,7 @@
     const STORAGE_KEY_PROJECTS = 'trilhando_final_projects_v1';
     const STORAGE_KEY_DELETED_PROJECTS = 'trilhando_deleted_projects_v1';
     const STORAGE_KEY_ACTIVE_PROJECT_SESSION = 'trilhando_active_project_session_v1';
+    const STORAGE_KEY_CLOUD_SYNC_META = 'trilhando_classroom_cloud_sync_meta_v1';
 
     // Turma oficial padrão (onde todos os alunos atuais de 2026 já estão automaticamente)
     const DEFAULT_COHORT_ID = 'turma_2026_1';
@@ -1609,7 +1610,36 @@
             enabled: Boolean(enabled && url && key)
         };
         localStorage.setItem(STORAGE_KEY_CLOUD, JSON.stringify(cfg));
+        clearCloudSyncUpdatedAt();
         return cfg;
+    }
+
+    function getCloudSyncUpdatedAt(supabaseUrl) {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_CLOUD_SYNC_META);
+            if (!raw) return '';
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.supabaseUrl === supabaseUrl && typeof parsed.updatedAt === 'string') {
+                return parsed.updatedAt;
+            }
+        } catch (e) {}
+        return '';
+    }
+
+    function saveCloudSyncUpdatedAt(supabaseUrl, updatedAt) {
+        if (!supabaseUrl || !updatedAt) return;
+        try {
+            localStorage.setItem(STORAGE_KEY_CLOUD_SYNC_META, JSON.stringify({
+                supabaseUrl: supabaseUrl,
+                updatedAt: String(updatedAt)
+            }));
+        } catch (e) {}
+    }
+
+    function clearCloudSyncUpdatedAt() {
+        try {
+            localStorage.removeItem(STORAGE_KEY_CLOUD_SYNC_META);
+        } catch (e) {}
     }
 
     function getDeletedUserIds() {
@@ -2475,23 +2505,41 @@
                 deletedProjectIds: getDeletedProjectIds(),
                 updatedAt: new Date().toISOString()
             });
+            const prevRemoteTs = getCloudSyncUpdatedAt(cfg.supabaseUrl);
+            let nextIso = new Date().toISOString();
+            if (prevRemoteTs) {
+                const prevMs = Date.parse(prevRemoteTs);
+                const nowMs = Date.parse(nextIso);
+                if (!Number.isNaN(prevMs) && !Number.isNaN(nowMs) && nowMs <= prevMs) {
+                    nextIso = new Date(prevMs + 1).toISOString();
+                }
+            }
             const payload = {
                 id: 'main_state',
                 users_json: usersPayload,
                 submissions_json: getSubmissions(),
-                updated_at: new Date().toISOString()
+                updated_at: nextIso
             };
-            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/trilhando_sync?on_conflict=id`, {
+            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/trilhando_sync?on_conflict=id&select=updated_at`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'apikey': cfg.supabaseKey,
                     'Authorization': `Bearer ${cfg.supabaseKey}`,
-                    'Prefer': 'resolution=merge-duplicates'
+                    'Prefer': 'resolution=merge-duplicates,return=representation'
                 },
                 body: JSON.stringify(payload)
             });
-            return res.ok;
+            if (res.ok) {
+                try {
+                    const savedRows = await res.json();
+                    if (Array.isArray(savedRows) && savedRows[0] && savedRows[0].updated_at) {
+                        saveCloudSyncUpdatedAt(cfg.supabaseUrl, savedRows[0].updated_at);
+                    }
+                } catch (e) {}
+                return true;
+            }
+            return false;
         } catch (err) {
             console.warn('Direct cloud push warning:', err);
             return false;
@@ -2505,7 +2553,7 @@
         if (!cfg.enabled || !cfg.supabaseUrl || !cfg.supabaseKey) return false;
         try {
             // Pull & merge remote first so two tutors editing at the same time never overwrite each other
-            await pullFromCloudAsync(true);
+            await pullFromCloudAsync(true, { force: true });
             return await pushStateDirectToCloudAsync();
         } catch (err) {
             console.warn('Cloud sync warning:', err);
@@ -2513,67 +2561,116 @@
         }
     }
 
-    async function pullFromCloudAsync(silent) {
+    let _inflightPullPromise = null;
+    let _inflightNeedsUIEvent = false;
+    let _lastPullCompletedAtMs = 0;
+
+    async function pullFromCloudAsync(silent, options) {
         const cfg = getCloudConfig();
         if (!cfg.enabled || !cfg.supabaseUrl || !cfg.supabaseKey) return false;
-        try {
-            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-            const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
-            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/trilhando_sync?id=eq.main_state&select=*`, {
-                headers: {
-                    'apikey': cfg.supabaseKey,
-                    'Authorization': `Bearer ${cfg.supabaseKey}`
-                },
-                signal: controller ? controller.signal : undefined
-            });
-            if (timer) clearTimeout(timer);
-            if (!res.ok) return false;
-            const rows = await res.json();
-            if (rows && rows.length > 0) {
-                const prevLessonsJson = JSON.stringify(getUnlockedLessons());
-                const prevQuizzesJson = JSON.stringify(getUnlockedQuizzes());
-                const prevUsersJson = localStorage.getItem(STORAGE_KEY_USERS) || '';
-                const prevSubsJson = localStorage.getItem(STORAGE_KEY_SUBMISSIONS) || '';
-                const prevProjectsJson = localStorage.getItem(STORAGE_KEY_PROJECTS) || '';
-                const remote = rows[0];
-                if (Array.isArray(remote.users_json)) {
-                    const mergedUsers = mergeUsersWithAttendance(getUsers(), remote.users_json);
-                    localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(mergedUsers));
-                    // Rebuild attendance & challenges maps from merged users
-                    const att = getAttendance();
-                    localStorage.setItem(STORAGE_KEY_ATTENDANCE, JSON.stringify(att));
-                    const chProg = getAllChallengesProgress();
-                    localStorage.setItem(STORAGE_KEY_CHALLENGES, JSON.stringify(chProg));
-                }
-                if (Array.isArray(remote.submissions_json)) {
-                    const mergedSubs = mergeById(getSubmissions(), remote.submissions_json, 'id');
-                    localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(mergedSubs));
-                }
-                if (!silent) {
-                    const nextLessons = getUnlockedLessons();
-                    const nextQuizzes = getUnlockedQuizzes();
-                    const nextUsersJson = localStorage.getItem(STORAGE_KEY_USERS) || '';
-                    const nextSubsJson = localStorage.getItem(STORAGE_KEY_SUBMISSIONS) || '';
-                    const nextProjectsJson = localStorage.getItem(STORAGE_KEY_PROJECTS) || '';
-                    const lessonsChanged = JSON.stringify(nextLessons) !== prevLessonsJson;
-                    const quizzesChanged = JSON.stringify(nextQuizzes) !== prevQuizzesJson;
-                    const dataChanged = lessonsChanged || quizzesChanged || nextUsersJson !== prevUsersJson || nextSubsJson !== prevSubsJson || nextProjectsJson !== prevProjectsJson;
-                    if (lessonsChanged) {
-                        window.dispatchEvent(new CustomEvent('trilhando:lessonschange', { detail: { unlocked: nextLessons } }));
-                    }
-                    if (quizzesChanged) {
-                        window.dispatchEvent(new CustomEvent('trilhando:quizzeschange', { detail: { unlocked: nextQuizzes } }));
-                    }
-                    if (dataChanged) {
-                        window.dispatchEvent(new CustomEvent('trilhando:datasync'));
-                    }
-                }
-                return true;
-            }
-        } catch (err) {
-            console.warn('Cloud pull warning:', err);
+        const forceCheck = Boolean(options && options.force);
+        if (!silent) {
+            _inflightNeedsUIEvent = true;
         }
-        return false;
+        if (_inflightPullPromise) {
+            return _inflightPullPromise;
+        }
+        if (!forceCheck && _lastPullCompletedAtMs > 0 && (Date.now() - _lastPullCompletedAtMs) < 1500) {
+            _inflightNeedsUIEvent = false;
+            return true;
+        }
+
+        _inflightPullPromise = (async () => {
+            try {
+                const hasLocalCache = localStorage.getItem(STORAGE_KEY_USERS) !== null && localStorage.getItem(STORAGE_KEY_SUBMISSIONS) !== null;
+                const cachedUpdatedAt = hasLocalCache ? getCloudSyncUpdatedAt(cfg.supabaseUrl) : '';
+                const selectCols = 'id,updated_at,users_json,submissions_json';
+                let queryUrl = `${cfg.supabaseUrl}/rest/v1/trilhando_sync?id=eq.main_state&select=${selectCols}`;
+                if (cachedUpdatedAt) {
+                    queryUrl += `&updated_at=neq.${encodeURIComponent(cachedUpdatedAt)}`;
+                }
+
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timer = controller ? setTimeout(() => controller.abort(), 6000) : null;
+                let res = await fetch(queryUrl, {
+                    headers: {
+                        'apikey': cfg.supabaseKey,
+                        'Authorization': `Bearer ${cfg.supabaseKey}`
+                    },
+                    signal: controller ? controller.signal : undefined
+                });
+                if (res.status === 400 && cachedUpdatedAt) {
+                    clearCloudSyncUpdatedAt();
+                    res = await fetch(`${cfg.supabaseUrl}/rest/v1/trilhando_sync?id=eq.main_state&select=id,users_json,submissions_json`, {
+                        headers: {
+                            'apikey': cfg.supabaseKey,
+                            'Authorization': `Bearer ${cfg.supabaseKey}`
+                        },
+                        signal: controller ? controller.signal : undefined
+                    });
+                }
+                if (timer) clearTimeout(timer);
+                if (!res.ok) return false;
+                const rows = await res.json();
+                _lastPullCompletedAtMs = Date.now();
+                // Se usou filtro updated_at=neq.<cached> e retornou [] (2 bytes), nada mudou no servidor!
+                if (Array.isArray(rows) && rows.length === 0 && cachedUpdatedAt) {
+                    return true;
+                }
+                if (rows && rows.length > 0) {
+                    const prevLessonsJson = JSON.stringify(getUnlockedLessons());
+                    const prevQuizzesJson = JSON.stringify(getUnlockedQuizzes());
+                    const prevUsersJson = localStorage.getItem(STORAGE_KEY_USERS) || '';
+                    const prevSubsJson = localStorage.getItem(STORAGE_KEY_SUBMISSIONS) || '';
+                    const prevProjectsJson = localStorage.getItem(STORAGE_KEY_PROJECTS) || '';
+                    const remote = rows[0];
+                    if (Array.isArray(remote.users_json)) {
+                        const mergedUsers = mergeUsersWithAttendance(getUsers(), remote.users_json);
+                        localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(mergedUsers));
+                        // Rebuild attendance & challenges maps from merged users
+                        const att = getAttendance();
+                        localStorage.setItem(STORAGE_KEY_ATTENDANCE, JSON.stringify(att));
+                        const chProg = getAllChallengesProgress();
+                        localStorage.setItem(STORAGE_KEY_CHALLENGES, JSON.stringify(chProg));
+                    }
+                    if (Array.isArray(remote.submissions_json)) {
+                        const mergedSubs = mergeById(getSubmissions(), remote.submissions_json, 'id');
+                        localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(mergedSubs));
+                    }
+                    if (remote.updated_at) {
+                        saveCloudSyncUpdatedAt(cfg.supabaseUrl, remote.updated_at);
+                    }
+                    if (!silent || _inflightNeedsUIEvent) {
+                        const nextLessons = getUnlockedLessons();
+                        const nextQuizzes = getUnlockedQuizzes();
+                        const nextUsersJson = localStorage.getItem(STORAGE_KEY_USERS) || '';
+                        const nextSubsJson = localStorage.getItem(STORAGE_KEY_SUBMISSIONS) || '';
+                        const nextProjectsJson = localStorage.getItem(STORAGE_KEY_PROJECTS) || '';
+                        const lessonsChanged = JSON.stringify(nextLessons) !== prevLessonsJson;
+                        const quizzesChanged = JSON.stringify(nextQuizzes) !== prevQuizzesJson;
+                        const dataChanged = lessonsChanged || quizzesChanged || nextUsersJson !== prevUsersJson || nextSubsJson !== prevSubsJson || nextProjectsJson !== prevProjectsJson;
+                        if (lessonsChanged) {
+                            window.dispatchEvent(new CustomEvent('trilhando:lessonschange', { detail: { unlocked: nextLessons } }));
+                        }
+                        if (quizzesChanged) {
+                            window.dispatchEvent(new CustomEvent('trilhando:quizzeschange', { detail: { unlocked: nextQuizzes } }));
+                        }
+                        if (dataChanged) {
+                            window.dispatchEvent(new CustomEvent('trilhando:datasync'));
+                        }
+                    }
+                    return true;
+                }
+            } catch (err) {
+                console.warn('Cloud pull warning:', err);
+            } finally {
+                _inflightPullPromise = null;
+                _inflightNeedsUIEvent = false;
+            }
+            return false;
+        })();
+
+        return _inflightPullPromise;
     }
 
     function mergeUsersWithAttendance(localUsers, remoteUsers) {
@@ -4326,19 +4423,8 @@
         renderGate();
     }
 
-    // Pull latest data from cloud on startup, on window focus, and every 4s so all lab PCs and ADM stay synced
-    pullFromCloudAsync();
-    setInterval(() => {
-        pullFromCloudAsync(false);
-    }, 4000);
-    window.addEventListener('focus', () => {
-        pullFromCloudAsync(false);
-    });
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) {
-            pullFromCloudAsync(false);
-        }
-    });
+    // Carrega dados da nuvem apenas uma vez ao abrir a página (sem setInterval ou listeners automáticos de foco)
+    pullFromCloudAsync(false);
 
     // Sincronização instantânea entre abas do mesmo navegador (ex: aba do Professor ADM e aba do Aluno abertas juntas)
     window.addEventListener('storage', (e) => {
